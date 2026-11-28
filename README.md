@@ -187,6 +187,9 @@ Safety: local **stdio** only (no open port), the user ID comes from `.env` and n
   }
 }
 ```
+**Skill:** [`skills/fintra/SKILL.md`](skills/fintra/SKILL.md) teaches an AI agent how to use these tools safely: which tool to call when, AZN as the default currency, never lowering a scam risk, and never claiming a save that did not happen. It can be added to an agent with:
+
+`npx skills add https://github.com/jalya07/Fintra --skill fintra`
 
 Tested with **MCP Inspector** (`npx @modelcontextprotocol/inspector python mcp_server.py`) and **Claude Desktop**: asking *"How much did I spend this month?"* makes Claude call Fintra's `get_summary`; a fake bank SMS returns **high risk** from Fintra's rules.
 
