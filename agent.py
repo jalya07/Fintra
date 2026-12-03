@@ -101,7 +101,8 @@ ALL_DOWN = (
 TOO_MANY_STEPS = "⚠️ Çox addım oldu / Слишком много шагов / Too many steps. 🙏"
 # 🔐 Модель может написать «записала», не вызвав инструмент (так делали резервные модели).
 # Подтверждать сохранение имеет право только код.
-WRITE_TOOLS = {"add_expense", "set_limit", "plan_budget", "request_remove_limit"}
+WRITE_TOOLS = {"add_expense", "set_limit", "plan_budget", "request_remove_limit",
+               "add_income", "add_card", "add_transfer", "set_period"}
 SAVE_CLAIM = re.compile(
     r"\b(записал|записала|сохранил|сохранила|добавил|добавила"
     r"|qeyd etdim|qeydə aldım|yadda saxladım|əlavə etdim|saxlanıldı|qeyd edildi"

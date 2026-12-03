@@ -159,7 +159,7 @@ def add_expense(user_id, amount, category, description=None, date=None,
         if security.looks_like_card_number(card):
             return {"error": "card_number_rejected",
                     "message": "Never send card numbers. Use a card name like 'Birbank'."}
-        card = normalize_card(card)
+        database.add_card(user_id, card)
     if description and security.looks_like_card_number(description):
         description = "[hidden]"
 
@@ -173,6 +173,54 @@ def add_expense(user_id, amount, category, description=None, date=None,
         "limit_warnings": check_limits(user_id, category, card),
     }
 
+# ---------- Карты, доходы, переводы, период ----------
+
+def add_card(user_id, name, kind="card"):
+    """Добавляет карту или кошелёк (только название, без номера)."""
+    if kind not in ("card", "cash"):
+        kind = "card"
+    name = normalize_card(name)
+    database.add_card(user_id, name, kind)
+    return {"saved": True, "card": name, "kind": kind}
+
+
+def add_income(user_id, amount, card=None, note=None, date=None):
+    """Записывает пришедшие деньги: стипендия, зарплата, от родителей..."""
+    if amount <= 0:
+        return {"error": "Amount must be positive"}
+    if card:
+        card = normalize_card(card)
+        database.add_card(user_id, card)
+    income_id = database.add_income(user_id, amount, card=card, note=note, date=date)
+    return {"saved": True, "income_id": income_id, "amount": amount, "card": card}
+
+
+def add_transfer(user_id, amount, from_card, to_card="CASH"):
+    """Перевод между своими картами или снятие наличных. Это не расход."""
+    if amount <= 0:
+        return {"error": "Amount must be positive"}
+    from_card, to_card = normalize_card(from_card), normalize_card(to_card)
+    if from_card == to_card:
+        return {"error": "from_card and to_card must be different"}
+    database.add_card(user_id, from_card)
+    database.add_card(user_id, to_card, kind="cash" if to_card == "CASH" else "card")
+    transfer_id = database.add_transfer(user_id, amount, from_card, to_card)
+    return {"saved": True, "transfer_id": transfer_id, "amount": amount,
+            "from_card": from_card, "to_card": to_card}
+
+
+def set_period(user_id, start_date, next_date=None):
+    """С какой даты считать бюджет и когда примерно придут следующие деньги."""
+    try:
+        start = Date.fromisoformat(start_date)
+        nxt = Date.fromisoformat(next_date) if next_date else None
+    except ValueError:
+        return {"error": "Dates must be in YYYY-MM-DD format"}
+    if nxt and nxt <= start:
+        return {"error": "next_date must be after start_date"}
+    database.set_period(user_id, start.isoformat(), nxt.isoformat() if nxt else None)
+    return {"saved": True, "start_date": start.isoformat(),
+            "next_date": nxt.isoformat() if nxt else None}
 
 def get_summary(user_id, period="month", category=None):
     """Итоги трат по категориям за период."""
@@ -424,7 +472,10 @@ TOOL_DECLARATIONS = [
     },
     {
         "name": "get_daily_allowance",
-        "description": "How much the user can spend today until the next payday.",
+        "description": (
+            "How much the user can spend today until the next money arrives, "
+            "plus the balance of each card and cash. Show the total first, then per card."
+        ),
         "parameters_json_schema": {"type": "object", "properties": {}},
     },
     {
@@ -480,6 +531,68 @@ TOOL_DECLARATIONS = [
             "required": ["text"],
         },
     },
+    {
+        "name": "add_income",
+        "description": (
+            "Save money the user RECEIVED: scholarship, salary, money from parents, "
+            "side job, gift. Use it when the user says money came in or was sent to them. "
+            "Not for expenses. Ask which card if the user has several cards and did not say."
+        ),
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {
+                "amount": {"type": "number"},
+                "card": {"type": "string", "description": "Card or wallet NAME, e.g. 'Birbank stipendiya' or 'Cash'"},
+                "note": {"type": "string", "description": "Short source, e.g. 'scholarship', 'parents'"},
+                "date": {"type": "string", "description": "YYYY-MM-DD, only if not today"},
+            },
+            "required": ["amount"],
+        },
+    },
+    {
+        "name": "add_card",
+        "description": "Add a card or wallet by NAME only. Never ask for or store a card number.",
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "kind": {"type": "string", "enum": ["card", "cash"]},
+            },
+            "required": ["name"],
+        },
+    },
+    {
+        "name": "add_transfer",
+        "description": (
+            "Move money between the user's own cards, or withdraw cash from a card "
+            "(then to_card is 'Cash'). This is NOT an expense and NOT income."
+        ),
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {
+                "amount": {"type": "number"},
+                "from_card": {"type": "string"},
+                "to_card": {"type": "string", "description": "Default 'Cash'"},
+            },
+            "required": ["amount", "from_card"],
+        },
+    },
+    {
+        "name": "set_period",
+        "description": (
+            "Set from which date to count the budget and, if known, when the next money "
+            "is expected. Use when the user says e.g. 'count from Dec 1' or "
+            "'scholarship comes around the 25th'."
+        ),
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {
+                "start_date": {"type": "string", "description": "YYYY-MM-DD"},
+                "next_date": {"type": "string", "description": "YYYY-MM-DD, optional"},
+            },
+            "required": ["start_date"],
+        },
+    },
 ]
 
 
@@ -495,6 +608,10 @@ TOOL_FUNCTIONS = {
     "list_limits": list_limits,
     "request_remove_limit": request_remove_limit,
     "check_scam": check_scam,
+    "add_income": add_income,
+    "add_card": add_card,
+    "add_transfer": add_transfer,
+    "set_period": set_period,
 }
 
 
