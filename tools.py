@@ -82,6 +82,21 @@ def normalize_card(card):
     """Единый вид названия карты: ' birbank ' → 'BIRBANK'."""
     return card.strip().upper()
 
+CASH_NAMES = {"CASH", "НАЛИЧНЫЕ", "НАЛИЧКА", "NAĞD", "NAĞD PUL", "NAGD"}
+
+
+def ensure_card(user_id, card):
+    """Приводит название к единому виду, наличные → CASH, и добавляет карту в список."""
+    card = normalize_card(card)
+    if card in CASH_NAMES:
+        card = "CASH"
+    database.add_card(user_id, card, kind="cash" if card == "CASH" else "card")
+    return card
+
+
+def display_card(name):
+    """Красивое название для показа: 'BIRBANK MOYA' → 'Birbank moya'."""
+    return "Cash" if name == "CASH" else name.capitalize()
 
 def check_limits(user_id, category, card=None):
     """После траты проверяет лимиты этого месяца. Возвращает предупреждения."""
@@ -159,7 +174,7 @@ def add_expense(user_id, amount, category, description=None, date=None,
         if security.looks_like_card_number(card):
             return {"error": "card_number_rejected",
                     "message": "Never send card numbers. Use a card name like 'Birbank'."}
-        database.add_card(user_id, card)
+        card = ensure_card(user_id, card)
     if description and security.looks_like_card_number(description):
         description = "[hidden]"
 
@@ -180,6 +195,8 @@ def add_card(user_id, name, kind="card"):
     if kind not in ("card", "cash"):
         kind = "card"
     name = normalize_card(name)
+    if name in CASH_NAMES:
+        name, kind = "CASH", "cash"
     database.add_card(user_id, name, kind)
     return {"saved": True, "card": name, "kind": kind}
 
@@ -189,8 +206,7 @@ def add_income(user_id, amount, card=None, note=None, date=None):
     if amount <= 0:
         return {"error": "Amount must be positive"}
     if card:
-        card = normalize_card(card)
-        database.add_card(user_id, card)
+        card = ensure_card(user_id, card)
     income_id = database.add_income(user_id, amount, card=card, note=note, date=date)
     return {"saved": True, "income_id": income_id, "amount": amount, "card": card}
 
@@ -199,11 +215,10 @@ def add_transfer(user_id, amount, from_card, to_card="CASH"):
     """Перевод между своими картами или снятие наличных. Это не расход."""
     if amount <= 0:
         return {"error": "Amount must be positive"}
-    from_card, to_card = normalize_card(from_card), normalize_card(to_card)
+    from_card, to_card = ensure_card(user_id, from_card), ensure_card(user_id, to_card)
     if from_card == to_card:
         return {"error": "from_card and to_card must be different"}
-    database.add_card(user_id, from_card)
-    database.add_card(user_id, to_card, kind="cash" if to_card == "CASH" else "card")
+
     transfer_id = database.add_transfer(user_id, amount, from_card, to_card)
     return {"saved": True, "transfer_id": transfer_id, "amount": amount,
             "from_card": from_card, "to_card": to_card}
@@ -353,7 +368,7 @@ def get_daily_allowance(user_id):
         c_income = database.get_income_total(user_id, start.isoformat(), today.isoformat(), card=name)
         c_transfers = database.get_transfer_balance(user_id, name, start.isoformat(), today.isoformat())
         c_spent = database.get_spent(user_id, start.isoformat(), today.isoformat(), card=name)
-        cards.append({"name": name, "kind": card["kind"],
+        cards.append({"name": display_card(name), "kind": card["kind"],
                       "balance": round(c_income + c_transfers - c_spent, 2),
                       "spent": round(c_spent, 2)})
 

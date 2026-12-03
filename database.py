@@ -127,6 +127,11 @@ def init_db():
                 updated_at TEXT    NOT NULL
             )
         """)
+        # Единый вид названий карт у старых расходов: 'Birbank' → 'BIRBANK'
+        conn.execute("""
+            UPDATE expenses SET card = UPPER(TRIM(card))
+            WHERE card IS NOT NULL AND card != UPPER(TRIM(card))
+        """)
 
 # ---------- Траты ----------
 
