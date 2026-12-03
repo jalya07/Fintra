@@ -55,6 +55,29 @@ def pay_period(payday):
     return start, next_payday
 
 
+def _first_of_next_month(d):
+    y, m = (d.year + 1, 1) if d.month == 12 else (d.year, d.month + 1)
+    return Date(y, m, 1)
+
+
+def current_period(user_id, budget):
+    """Начало периода и дата следующих денег.
+    1) если человек сам указал период — берём его;
+    2) иначе старый план с днём зарплаты;
+    3) иначе календарный месяц."""
+    today = Date.today()
+    period = database.get_period(user_id)
+    if period:
+        start = Date.fromisoformat(period["start_date"])
+        if period["next_date"]:
+            end = Date.fromisoformat(period["next_date"])
+        else:
+            end = _first_of_next_month(today)
+        return start, end
+    if budget:
+        return pay_period(budget["payday"])
+    return Date(today.year, today.month, 1), _first_of_next_month(today)
+
 def normalize_card(card):
     """Единый вид названия карты: ' birbank ' → 'BIRBANK'."""
     return card.strip().upper()
@@ -251,28 +274,49 @@ def plan_budget(user_id, income, payday, savings_percent, obligations=None):
 
 
 def get_daily_allowance(user_id):
-    """Сколько можно потратить сегодня до следующей зарплаты."""
+    """Сколько можно потратить сегодня: всего и по каждой карте."""
     budget = database.get_budget(user_id)
-    if budget is None:
-        return {"status": "no_budget",
-                "message": "No plan yet. Ask the user for income, payday and obligations."}
-
-    obligations_total = sum(o["amount"] for o in budget["obligations"])
-    free = budget["income"] - obligations_total
-    spendable = free - free * budget["savings_percent"] / 100
-
-    start, next_payday = pay_period(budget["payday"])
+    start, next_money = current_period(user_id, budget)
     today = Date.today()
+
+    income = database.get_income_total(user_id, start.isoformat(), today.isoformat())
+    if income == 0 and budget is None:
+        return {"status": "no_income",
+                "message": "No income recorded yet. Ask the user how much money they "
+                           "received and on which card, or for their monthly plan."}
+
+    # Новый режим — записанные доходы; старый — доход из плана
+    base = income if income > 0 else budget["income"]
+    obligations_total = sum(o["amount"] for o in budget["obligations"]) if budget else 0
+    savings_percent = budget["savings_percent"] if budget else 0
+
+    free = base - obligations_total
+    spendable = free - max(free, 0) * savings_percent / 100
     spent = database.get_spent(user_id, start.isoformat(), today.isoformat())
 
-    days_left = max((next_payday - today).days, 1)
+    days_left = max((next_money - today).days, 1)
     remaining = round(spendable - spent, 2)
     daily = round(max(remaining, 0) / days_left, 2)
 
+    # Остаток по каждой карте за период
+    cards = []
+    for card in database.get_cards(user_id):
+        name = card["name"]
+        c_income = database.get_income_total(user_id, start.isoformat(), today.isoformat(), card=name)
+        c_transfers = database.get_transfer_balance(user_id, name, start.isoformat(), today.isoformat())
+        c_spent = database.get_spent(user_id, start.isoformat(), today.isoformat(), card=name)
+        cards.append({"name": name, "kind": card["kind"],
+                      "balance": round(c_income + c_transfers - c_spent, 2),
+                      "spent": round(c_spent, 2)})
+
     return {
+        "mode": "incomes" if income > 0 else "plan",
         "daily_allowance": daily, "remaining_until_payday": remaining,
         "spent_since_payday": round(spent, 2), "days_until_payday": days_left,
-        "next_payday": next_payday.isoformat(),
+        "next_payday": next_money.isoformat(), "period_start": start.isoformat(),
+        "income_in_period": round(income, 2),
+        "next_date_passed": next_money <= today,
+        "cards": cards,
     }
 
 
