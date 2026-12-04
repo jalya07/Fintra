@@ -263,6 +263,9 @@ T = {
     "✅ Limit removed": {"az": "✅ Limit silindi", "ru": "✅ Лимит удалён"},
     "⚠️ Limit not found": {"az": "⚠️ Limit tapılmadı", "ru": "⚠️ Лимит не найден"},
     "⚠️ Unknown action": {"az": "⚠️ Naməlum əməliyyat", "ru": "⚠️ Неизвестное действие"},
+    "Your cards, income, plan and limits. The same data as in the Telegram bot.": {
+        "az": "Kartlarınız, gəlirləriniz, planınız və limitləriniz. Telegram botundakı məlumatların eynisi.",
+        "ru": "Ваши карты, доходы, план и лимиты. Те же данные, что в Telegram-боте."},
 
     # ---------- Security ----------
     "Security & Privacy": {"az": "Təhlükəsizlik və məxfilik", "ru": "Безопасность и приватность"},
