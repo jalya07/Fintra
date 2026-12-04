@@ -87,6 +87,8 @@ CASH_NAMES = {"CASH", "НАЛИЧНЫЕ", "НАЛИЧКА", "NAĞD", "NAĞD PUL"
 
 def ensure_card(user_id, card):
     """Приводит название к единому виду, наличные → CASH, и добавляет карту в список."""
+    if security.looks_like_card_number(card):
+        raise ValueError("Never send card numbers. Use a card name like 'Birbank'.")
     card = normalize_card(card)
     if card in CASH_NAMES:
         card = "CASH"
@@ -192,6 +194,9 @@ def add_expense(user_id, amount, category, description=None, date=None,
 
 def add_card(user_id, name, kind="card"):
     """Добавляет карту или кошелёк (только название, без номера)."""
+    if security.looks_like_card_number(name):
+        return {"error": "card_number_rejected",
+                "message": "Never send card numbers. Use a card name like 'Birbank'."}
     if kind not in ("card", "cash"):
         kind = "card"
     name = normalize_card(name)
