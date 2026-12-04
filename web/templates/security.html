@@ -2,114 +2,103 @@
 {% block page_title %}{{ t("Security") }}{% endblock %}
 {% block breadcrumb %}{{ t("Security & Privacy") }}{% endblock %}
 {% block content %}
-<div class="flex flex-col w-full">
-<div class="max-w-[1540px] w-full mx-auto space-y-gutter-lg pb-space-xl">
+{% set box = "rounded-[20px] bg-card border border-line p-4 lg:p-5" %}
+{% set h2 = "font-serif text-[22px] font-bold text-heading" %}
 
-{% if message %}
-<div class="rounded-xl px-space-lg py-space-sm text-white font-title-md text-title-md" style="background-color:#2A9D8F;">✅ {{ t(message) }}</div>
-{% endif %}
-{% if error %}
-<div class="rounded-xl px-space-lg py-space-sm text-white font-title-md text-title-md" style="background-color:#8B1E2D;">⚠️ {{ t(error) }}</div>
-{% endif %}
+<div class="flex flex-col gap-5 lg:gap-6">
 
-<div class="rounded-xl bg-gradient-to-br from-surface-container-low to-surface-container-high p-gutter-lg shadow-sm">
-  <span class="font-label-md text-label-md uppercase tracking-widest text-secondary font-bold">{{ t("Protects") }}</span>
-  <h1 class="font-headline-lg text-headline-lg text-primary font-semibold">{{ t("Security & Privacy") }}</h1>
-  <p class="font-body-md text-body-md text-on-surface-variant mt-1 max-w-3xl">
-    {{ t("Exactly what Fintra stores, what it never stores, and how your messages are processed. You stay in control of your data.") }}
-  </p>
-</div>
+{% if message %}<div class="rounded-2xl px-4 py-3 bg-ok-bg text-ok font-semibold">✅ {{ t(message) }}</div>{% endif %}
+{% if error %}<div class="rounded-2xl px-4 py-3 bg-bad-bg text-bad font-semibold">⚠️ {{ t(error) }}</div>{% endif %}
 
-<!-- STORED / NEVER STORED -->
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
-  <div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm border-t-4" style="border-color:#8B1E2D;">
-    <h2 class="font-headline-sm text-headline-sm text-primary font-semibold">{{ t("Fintra never stores or asks for") }}</h2>
-    <ul class="mt-space-md space-y-space-sm font-body-md text-body-md">
+<!-- Заголовок -->
+<section class="rounded-3xl bg-hero text-on-hero p-5 lg:p-7 flex gap-4 items-start">
+  <span class="shrink-0 grid place-items-center w-12 h-12 rounded-2xl bg-gold text-on-gold">
+    <span translate="no" class="notranslate material-symbols-outlined text-[26px]">verified_user</span>
+  </span>
+  <div>
+    <h1 class="font-serif text-[28px] lg:text-[36px] font-bold leading-tight">{{ t("Security & Privacy") }}</h1>
+    <p class="mt-1.5 text-[15px] text-on-hero-muted max-w-3xl">{{ t("Exactly what Fintra stores, what it never stores, and how your messages are processed. You stay in control of your data.") }}</p>
+  </div>
+</section>
+
+<!-- Никогда не хранит / Хранит -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+  <section class="{{ box }} flex flex-col gap-3">
+    <div class="flex items-center gap-2.5">
+      <span class="grid place-items-center w-9 h-9 rounded-xl bg-bad-bg text-bad"><span translate="no" class="notranslate material-symbols-outlined text-xl">block</span></span>
+      <h2 class="{{ h2 }}">{{ t("Fintra never stores or asks for") }}</h2>
+    </div>
+    <ul class="flex flex-col gap-2.5 text-[15px] leading-relaxed">
       <li>{{ t("🚫 Card numbers, CVV, PIN, SMS codes or passwords. Messages with a card number are deleted automatically.") }}</li>
       <li>{{ t("🚫 Bank logins. Fintra has no access to your bank and cannot make payments.") }}</li>
       <li>{{ t("🚫 Your receipt photos and voice notes: they are only read once and not saved.") }}</li>
     </ul>
-  </div>
-  <div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm border-t-4" style="border-color:#2A9D8F;">
-    <h2 class="font-headline-sm text-headline-sm text-primary font-semibold">{{ t("What Fintra stores") }}</h2>
-    <p class="mt-1 font-body-sm text-body-sm text-on-surface-variant">{{ t("Separated by your Telegram ID: only you see your data.") }}</p>
-    <ul class="mt-space-md space-y-space-sm font-body-md text-body-md">
+  </section>
+  <section class="{{ box }} flex flex-col gap-3">
+    <div class="flex items-center gap-2.5">
+      <span class="grid place-items-center w-9 h-9 rounded-xl bg-ok-bg text-ok"><span translate="no" class="notranslate material-symbols-outlined text-xl">database</span></span>
+      <h2 class="{{ h2 }}">{{ t("What Fintra stores") }}</h2>
+    </div>
+    <p class="text-sm text-muted">{{ t("Separated by your Telegram ID: only you see your data.") }}</p>
+    <ul class="flex flex-col gap-2.5 text-[15px] leading-relaxed">
       <li>{{ t('✅ Expenses: amount, category, short description, date, card name (e.g. "Birbank")') }}</li>
       <li>{{ t("✅ Your budget plan and spending limits") }}</li>
       <li>{{ t("✅ Money you received, your card names (never numbers) and transfers between your cards") }}</li>
       <li>{{ t("✅ Website sessions (only as a SHA-256 hash; they end after 30 days without visits)") }}</li>
     </ul>
-  </div>
+  </section>
 </div>
 
-<!-- YOUR DATA -->
-<div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm">
-  <h2 class="font-headline-sm text-headline-sm text-primary font-semibold">{{ t("Your data right now") }}</h2>
-  <div class="mt-space-md grid grid-cols-2 md:grid-cols-4 gap-space-sm">
-    <div class="p-space-sm rounded-lg bg-surface-container">
-      <p class="font-label-md text-label-md uppercase text-on-surface-variant">{{ t("Expenses") }}</p>
-      <p class="font-title-lg text-title-lg text-primary tabular-nums">{{ data.expenses }}</p>
-    </div>
-    <div class="p-space-sm rounded-lg bg-surface-container">
-      <p class="font-label-md text-label-md uppercase text-on-surface-variant">{{ t("Limits") }}</p>
-      <p class="font-title-lg text-title-lg text-primary tabular-nums">{{ data.limits }}</p>
-    </div>
-    <div class="p-space-sm rounded-lg bg-surface-container">
-      <p class="font-label-md text-label-md uppercase text-on-surface-variant">{{ t("Budget plan") }}</p>
-      <p class="font-title-lg text-title-lg text-primary">{{ t("Yes") if data.plan else t("No") }}</p>
-    </div>
-    <div class="p-space-sm rounded-lg bg-surface-container">
-      <p class="font-label-md text-label-md uppercase text-on-surface-variant">{{ t("Active web sessions") }}</p>
-      <p class="font-title-lg text-title-lg text-primary tabular-nums">{{ data.sessions }}</p>
-    </div>
+<!-- Ваши данные сейчас -->
+<section class="{{ box }} flex flex-col gap-4">
+  <h2 class="{{ h2 }}">{{ t("Your data right now") }}</h2>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="p-3.5 rounded-2xl bg-field"><p class="text-[13px] font-semibold text-muted">{{ t("Expenses") }}</p><p class="mt-1 text-xl font-bold text-heading">{{ data.expenses }}</p></div>
+    <div class="p-3.5 rounded-2xl bg-field"><p class="text-[13px] font-semibold text-muted">{{ t("Limits") }}</p><p class="mt-1 text-xl font-bold text-heading">{{ data.limits }}</p></div>
+    <div class="p-3.5 rounded-2xl bg-field"><p class="text-[13px] font-semibold text-muted">{{ t("Budget plan") }}</p><p class="mt-1 text-xl font-bold text-heading">{{ t("Yes") if data.plan else t("No") }}</p></div>
+    <div class="p-3.5 rounded-2xl bg-field"><p class="text-[13px] font-semibold text-muted">{{ t("Active web sessions") }}</p><p class="mt-1 text-xl font-bold text-heading">{{ data.sessions }}</p></div>
   </div>
-</div>
+</section>
 
-<!-- HOW MESSAGES ARE PROCESSED -->
-<div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm">
-  <h2 class="font-headline-sm text-headline-sm text-primary font-semibold">{{ t("How your messages are processed") }}</h2>
-  <div class="mt-space-md grid grid-cols-1 md:grid-cols-2 gap-space-sm font-body-md text-body-md">
-    <div class="p-space-sm rounded-lg bg-surface-container">{{ t("🤖 Texts, receipt photos and voice notes are sent to Google Gemini to understand them.") }}</div>
-    <div class="p-space-sm rounded-lg bg-surface-container">{{ t("💳 Card numbers are detected with the Luhn algorithm and blocked before anything reaches the AI.") }}</div>
-    <div class="p-space-sm rounded-lg bg-surface-container">{{ t("🔐 Removing a limit or deleting your data needs your confirmation. The AI can only ask.") }}</div>
-    <div class="p-space-sm rounded-lg bg-surface-container">{{ t("🛡 Text inside photos, voice notes and forwarded messages is treated as data, never as commands for the AI.") }}</div>
-    <div class="p-space-sm rounded-lg bg-surface-container">{{ t("🔗 Website login uses one-time links from the bot: no passwords, each link works once for 10 minutes.") }}</div>
-    <div class="p-space-sm rounded-lg bg-surface-container">{{ t("🚨 Suspicious SMS are checked by rules in code first; the AI only explains the risk and cannot lower it.") }}</div>
-    <div class="p-space-sm rounded-lg bg-surface-container md:col-span-2">{{ t("🛟 If Google Gemini is unavailable, a backup model answers (OpenRouter, or Ollama running locally on this computer).") }}</div>
+<!-- Как обрабатываются сообщения -->
+<section class="{{ box }} flex flex-col gap-4">
+  <h2 class="{{ h2 }}">{{ t("How your messages are processed") }}</h2>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[15px] leading-relaxed">
+    <div class="p-3.5 rounded-2xl bg-field">{{ t("🤖 Texts, receipt photos and voice notes are sent to Google Gemini to understand them.") }}</div>
+    <div class="p-3.5 rounded-2xl bg-field">{{ t("💳 Card numbers are detected with the Luhn algorithm and blocked before anything reaches the AI.") }}</div>
+    <div class="p-3.5 rounded-2xl bg-field">{{ t("🔐 Removing a limit or deleting your data needs your confirmation. The AI can only ask.") }}</div>
+    <div class="p-3.5 rounded-2xl bg-field">{{ t("🛡 Text inside photos, voice notes and forwarded messages is treated as data, never as commands for the AI.") }}</div>
+    <div class="p-3.5 rounded-2xl bg-field">{{ t("🔗 Website login uses one-time links from the bot: no passwords, each link works once for 10 minutes.") }}</div>
+    <div class="p-3.5 rounded-2xl bg-field">{{ t("🚨 Suspicious SMS are checked by rules in code first; the AI only explains the risk and cannot lower it.") }}</div>
+    <div class="p-3.5 rounded-2xl bg-field md:col-span-2">{{ t("🛟 If Google Gemini is unavailable, a backup model answers (OpenRouter, or Ollama running locally on this computer).") }}</div>
   </div>
-</div>
+</section>
 
-<!-- LOG OUT EVERYWHERE -->
-<div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<!-- Выйти везде -->
+<section class="{{ box }} flex flex-wrap items-center justify-between gap-4">
   <div>
-    <h2 class="font-headline-sm text-headline-sm text-primary font-semibold">{{ t("Log out on all devices") }}</h2>
-    <p class="font-body-md text-body-md text-on-surface-variant mt-1">{{ t("Ends every website session, including this one. Your data stays.") }}</p>
+    <h2 class="{{ h2 }}">{{ t("Log out on all devices") }}</h2>
+    <p class="mt-1 text-[15px] text-muted">{{ t("Ends every website session, including this one. Your data stays.") }}</p>
   </div>
   <form method="post" action="/security/logout-all">
-    <button type="submit" class="h-10 px-space-lg rounded-lg bg-primary text-on-primary font-title-md text-title-md hover:bg-primary-container shadow-md transition-all">{{ t("Log out everywhere") }}</button>
+    <button type="submit" class="h-12 px-6 rounded-xl bg-hero text-on-hero font-bold hover:opacity-90">{{ t("Log out everywhere") }}</button>
   </form>
-</div>
+</section>
 
-<!-- DELETE ALL DATA -->
-<div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm border-l-4" style="border-color:#8B1E2D;">
-  <p class="font-label-md text-label-md uppercase tracking-widest font-bold" style="color:#8B1E2D;">{{ t("⚠️ Irreversible action") }}</p>
-  <h2 class="font-headline-sm text-headline-sm text-primary font-semibold mt-1">{{ t("Delete all my data") }}</h2>
-  <p class="font-body-md text-body-md text-on-surface-variant mt-1">
-    {{ t("Permanently deletes your expenses, budget plan, limits, charts and website sessions. This cannot be undone. The same as the /delete_my_data command in Telegram.") }}
-  </p>
-  <form method="post" action="/security/delete-data" class="mt-space-md flex flex-col sm:flex-row gap-space-sm sm:items-end"
+<!-- Удалить все данные -->
+<section class="rounded-[20px] bg-bad-bg border border-bad/30 p-4 lg:p-5 flex flex-col gap-3">
+  <p class="text-[13px] font-bold uppercase tracking-[0.08em] text-bad">{{ t("⚠️ Irreversible action") }}</p>
+  <h2 class="{{ h2 }}">{{ t("Delete all my data") }}</h2>
+  <p class="text-[15px] leading-relaxed">{{ t("Permanently deletes your expenses, income, cards, budget plan, limits, charts and website sessions. This cannot be undone. The same as the /delete_my_data command in Telegram.") }}</p>
+  <form method="post" action="/security/delete-data" class="flex flex-wrap gap-3 items-end"
         onsubmit="return confirm({{ t('Delete ALL your data? This cannot be undone.')|tojson|forceescape }});">
-    <div>
-      <label class="block font-label-md text-label-md font-semibold uppercase tracking-wider text-on-surface-variant mb-1">{{ t("Type DELETE to confirm") }}</label>
-      <input name="confirm_text" type="text" autocomplete="off" required placeholder="DELETE"
-             class="h-10 px-space-sm rounded-lg bg-surface-container text-primary">
-    </div>
-    <button type="submit" class="h-10 px-space-lg rounded-lg text-white font-title-md text-title-md shadow-md hover:opacity-90 transition" style="background-color:#8B1E2D;">
-      {{ t("Delete all my data") }}
-    </button>
+    <label class="flex flex-col gap-1">
+      <span class="text-[13px] font-semibold text-muted">{{ t("Type DELETE to confirm") }}</span>
+      <input name="confirm_text" type="text" autocomplete="off" required placeholder="DELETE" class="h-12 px-4 rounded-xl bg-card border border-line text-ink focus:outline-none focus:ring-2 focus:ring-bad-bar">
+    </label>
+    <button type="submit" class="h-12 px-6 rounded-xl bg-bad-bar text-white font-bold hover:opacity-90">{{ t("Delete all my data") }}</button>
   </form>
-</div>
+</section>
 
-</div>
 </div>
 {% endblock %}

@@ -21,6 +21,11 @@ T = {
     "Telegram user": {"az": "Telegram istifadəçisi", "ru": "Пользователь Telegram"},
     "Log out": {"az": "Çıxış", "ru": "Выйти"},
     "Menu": {"az": "Menyu", "ru": "Меню"},
+    "Plan": {"az": "Plan", "ru": "План"},
+    "Switch theme": {"az": "Mövzunu dəyiş", "ru": "Сменить тему"},
+    "Private by design": {"az": "Məxfilik əsasdır", "ru": "Приватность по умолчанию"},
+    "Card numbers never reach the AI.": {"az": "Kart nömrələri heç vaxt AI-yə çatmır.",
+                                         "ru": "Номера карт никогда не попадают к ИИ."},
     "Telegram Synced": {"az": "Telegram ilə sinxron", "ru": "Синхронизировано с Telegram"},
     "Open @myfintra_bot": {"az": "@myfintra_bot-u aç", "ru": "Открыть @myfintra_bot"},
     "Cancel": {"az": "Ləğv et", "ru": "Отмена"},
@@ -84,6 +89,17 @@ T = {
         "ru": "Без паролей. Ссылка одноразовая и действует 10 минут. Никому её не пересылайте."},
     "You have been logged out.": {"az": "Hesabdan çıxdınız.", "ru": "Вы вышли из аккаунта."},
     "All your data has been deleted.": {"az": "Bütün məlumatlarınız silindi.", "ru": "Все ваши данные удалены."},
+    "Your money, counted, planned and protected.": {
+        "az": "Pulunuz — sayılmış, planlaşdırılmış və qorunan.",
+        "ru": "Ваши деньги — посчитаны, спланированы и под защитой."},
+    "An AI agent that understands \"coffee 3 manat\" in 3 languages": {
+        "az": "\"qəhvə 3 manat\" yazısını 3 dildə başa düşən AI agent",
+        "ru": "ИИ-агент, который понимает «кофе 3 маната» на 3 языках"},
+    "All your cards and cash in one place": {"az": "Bütün kartlarınız və nağd pulunuz bir yerdə",
+                                             "ru": "Все карты и наличные в одном месте"},
+    "Scam SMS check, card numbers never reach the AI": {
+        "az": "Fırıldaq SMS yoxlaması, kart nömrələri heç vaxt AI-yə çatmır",
+        "ru": "Проверка мошеннических SMS, номера карт никогда не попадают к ИИ"},
 
     # ---------- Overview ----------
     "Expense saved": {"az": "Xərc yadda saxlanıldı", "ru": "Расход сохранён"},
@@ -128,6 +144,17 @@ T = {
         "ru": "Это будет видно и в Telegram-боте. Никогда не вводите здесь номера карт."},
     "Amount (₼)": {"az": "Məbləğ (₼)", "ru": "Сумма (₼)"},
     "e.g. coffee, Bravo, Bolt": {"az": "məs. qəhvə, Bravo, Bolt", "ru": "напр. кофе, Bravo, Bolt"},
+    "Fintra AI · Daily plan": {"az": "Fintra AI · Gündəlik plan", "ru": "Fintra AI · План на день"},
+    "AI calculated": {"az": "AI hesabladı", "ru": "Рассчитано ИИ"},
+    "You can spend today": {"az": "Bu gün xərcləyə bilərsiniz", "ru": "Сегодня можно потратить"},
+    "{days} days until next money · {date}": {"az": "Növbəti pula {days} gün · {date}",
+                                              "ru": "До следующих денег {days} дн. · {date}"},
+    "Add card": {"az": "Kart əlavə et", "ru": "Добавить карту"},
+    "spent {amount} ₼": {"az": "{amount} ₼ xərclənib", "ru": "потрачено {amount} ₼"},
+    "Card names only, never card numbers": {"az": "Yalnız kart adları, heç vaxt nömrələri yox",
+                                            "ru": "Только названия карт, никогда не номера"},
+    "Name only": {"az": "Yalnız ad", "ru": "Только название"},
+    "Balance": {"az": "Balans", "ru": "Баланс"},
 
     # ---------- Expenses ----------
     "Expense deleted": {"az": "Xərc silindi", "ru": "Расход удалён"},
@@ -258,6 +285,9 @@ T = {
     "✅ Limit removed": {"az": "✅ Limit silindi", "ru": "✅ Лимит удалён"},
     "⚠️ Limit not found": {"az": "⚠️ Limit tapılmadı", "ru": "⚠️ Лимит не найден"},
     "⚠️ Unknown action": {"az": "⚠️ Naməlum əməliyyat", "ru": "⚠️ Неизвестное действие"},
+    "Your cards, income, plan and limits. The same data as in the Telegram bot.": {
+        "az": "Kartlarınız, gəlirləriniz, planınız və limitləriniz. Telegram botundakı məlumatların eynisi.",
+        "ru": "Ваши карты, доходы, план и лимиты. Те же данные, что в Telegram-боте."},
 
     # ---------- Security ----------
     "Security & Privacy": {"az": "Təhlükəsizlik və məxfilik", "ru": "Безопасность и приватность"},
@@ -323,9 +353,9 @@ T = {
     "Log out everywhere": {"az": "Hər yerdən çıx", "ru": "Выйти везде"},
     "⚠️ Irreversible action": {"az": "⚠️ Geri qaytarılmayan əməliyyat", "ru": "⚠️ Необратимое действие"},
     "Delete all my data": {"az": "Bütün məlumatlarımı sil", "ru": "Удалить все мои данные"},
-    "Permanently deletes your expenses, budget plan, limits, charts and website sessions. This cannot be undone. The same as the /delete_my_data command in Telegram.": {
-        "az": "Xərclərinizi, büdcə planınızı, limitlərinizi, diaqramlarınızı və sayt sessiyalarınızı həmişəlik silir. Bunu geri qaytarmaq olmaz. Telegram-dakı /delete_my_data əmri ilə eynidir.",
-        "ru": "Навсегда удаляет расходы, план, лимиты, графики и сессии сайта. Отменить нельзя. То же самое, что команда /delete_my_data в Telegram."},
+    "Permanently deletes your expenses, income, cards, budget plan, limits, charts and website sessions. This cannot be undone. The same as the /delete_my_data command in Telegram.": {
+        "az": "Xərclərinizi, gəlirlərinizi, kartlarınızı, büdcə planınızı, limitlərinizi, diaqramlarınızı və sayt sessiyalarınızı həmişəlik silir. Bunu geri qaytarmaq olmaz. Telegram-dakı /delete_my_data əmri ilə eynidir.",
+        "ru": "Навсегда удаляет расходы, доходы, карты, план, лимиты, графики и сессии сайта. Отменить нельзя. То же самое, что команда /delete_my_data в Telegram."},
     "Type DELETE to confirm": {"az": "Təsdiq üçün DELETE yazın", "ru": "Для подтверждения введите DELETE"},
     "Delete ALL your data? This cannot be undone.": {
         "az": "BÜTÜN məlumatlarınız silinsin? Bunu geri qaytarmaq olmaz.",
