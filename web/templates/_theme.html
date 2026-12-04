@@ -43,6 +43,19 @@
   html, body { margin: 0; padding: 0; }
   body { overscroll-behavior: none; }
   .no-scrollbar::-webkit-scrollbar { display: none; }
+    /* 📱 iPhone: поле даты не должно вылезать за край */
+  input[type="date"] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+    /* ⌄ Одинаковая стрелка у выпадающих списков во всех браузерах */
+  select {
+    -webkit-appearance: none; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A93A6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1.1rem;
+    padding-right: 2.75rem !important;
+  }
+  label { min-width: 0; }
 </style>
 
 <script src="https://cdn.tailwindcss.com"></script>

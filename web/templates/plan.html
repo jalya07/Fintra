@@ -61,7 +61,7 @@
     <!-- 💰 Доход -->
     <section id="income" class="{{ box }} flex flex-col gap-4 scroll-mt-24">
       <h2 class="{{ h2 }}">{{ t("Add income") }}</h2>
-      <form method="post" action="/income/add" class="grid grid-cols-2 gap-3">
+      <form method="post" action="/income/add" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label class="flex flex-col gap-1"><span class="{{ lbl }}">{{ t("Amount (₼)") }}</span>
           <input name="amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="{{ inp }}"></label>
         <label class="flex flex-col gap-1"><span class="{{ lbl }}">{{ t("Card") }}</span>
@@ -71,7 +71,7 @@
           <input name="note" type="text" maxlength="40" placeholder="{{ t('e.g. scholarship, parents') }}" class="{{ inp }}"></label>
         <label class="flex flex-col gap-1"><span class="{{ lbl }}">{{ t("Date") }}</span>
           <input name="date" type="date" class="{{ inp }}"></label>
-        <button type="submit" class="{{ btn }} col-span-2">{{ t("Save income") }}</button>
+        <button type="submit" class="{{ btn }} sm:col-span-2">{{ t("Save income") }}</button>
       </form>
     </section>
 
@@ -81,12 +81,12 @@
         <h2 class="{{ h2 }}">{{ t("Budget period") }}</h2>
         <p class="mt-1 text-sm text-muted">{{ t("Money doesn't always come on the same day. Choose where to start counting.") }}</p>
       </div>
-      <form method="post" action="/period/save" class="grid grid-cols-2 gap-3">
+      <form method="post" action="/period/save" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <label class="flex flex-col gap-1"><span class="{{ lbl }}">{{ t("Count from") }}</span>
           <input name="start_date" type="date" required value="{{ period.start_date if period else '' }}" class="{{ inp }}"></label>
         <label class="flex flex-col gap-1"><span class="{{ lbl }}">{{ t("Next money (about)") }}</span>
           <input name="next_date" type="date" value="{{ period.next_date if period and period.next_date else '' }}" class="{{ inp }}"></label>
-        <button type="submit" class="{{ btn }} col-span-2">{{ t("Save period") }}</button>
+        <button type="submit" class="{{ btn }} sm:col-span-2">{{ t("Save period") }}</button>
       </form>
     </section>
   </div>

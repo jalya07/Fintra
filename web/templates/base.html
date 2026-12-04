@@ -121,18 +121,18 @@
     {% for href, icon, label, key in [
       ("/", "dashboard", "Overview", "overview"),
       ("/expenses", "receipt_long", "Expenses", "expenses"),
-      ("/chat", "auto_awesome", "Ask Fintra", "chat"),
+      ("/chat", "auto_awesome", "Chat", "chat"),
       ("/plan", "tune", "Plan", "plan"),
       ("/security", "verified_user", "Security", "security")] %}
     {% if key == "chat" %}
-    <a href="{{ href }}" class="flex flex-1 flex-col items-center gap-1 -mt-7 text-[11px] font-bold {{ 'text-gold' if active == key else 'text-on-hero' }}">
+        <a href="{{ href }}" class="flex flex-1 flex-col items-center gap-1 -mt-7 whitespace-nowrap text-[11px] font-bold {{ 'text-gold' if active == key else 'text-on-hero' }}">
       <span class="grid place-items-center w-14 h-14 rounded-[18px] bg-gold text-on-gold shadow-lg">
         <span translate="no" class="notranslate material-symbols-outlined text-[26px]">{{ icon }}</span>
       </span>
       {{ t(label) }}
     </a>
     {% else %}
-    <a href="{{ href }}" class="flex flex-1 flex-col items-center justify-center gap-0.5 min-h-[48px] text-[11px] font-semibold {{ 'text-gold' if active == key else 'text-nav-ink' }}">
+        <a href="{{ href }}" class="flex flex-1 flex-col items-center justify-center gap-0.5 min-h-[48px] whitespace-nowrap text-[11px] font-semibold {{ 'text-gold' if active == key else 'text-nav-ink' }}">
       <span translate="no" class="notranslate material-symbols-outlined text-[22px]">{{ icon }}</span>
       {{ t(label) }}
     </a>
