@@ -89,6 +89,17 @@ T = {
         "ru": "Без паролей. Ссылка одноразовая и действует 10 минут. Никому её не пересылайте."},
     "You have been logged out.": {"az": "Hesabdan çıxdınız.", "ru": "Вы вышли из аккаунта."},
     "All your data has been deleted.": {"az": "Bütün məlumatlarınız silindi.", "ru": "Все ваши данные удалены."},
+    "Your money, counted, planned and protected.": {
+        "az": "Pulunuz — sayılmış, planlaşdırılmış və qorunan.",
+        "ru": "Ваши деньги — посчитаны, спланированы и под защитой."},
+    "An AI agent that understands \"coffee 3 manat\" in 3 languages": {
+        "az": "\"qəhvə 3 manat\" yazısını 3 dildə başa düşən AI agent",
+        "ru": "ИИ-агент, который понимает «кофе 3 маната» на 3 языках"},
+    "All your cards and cash in one place": {"az": "Bütün kartlarınız və nağd pulunuz bir yerdə",
+                                             "ru": "Все карты и наличные в одном месте"},
+    "Scam SMS check, card numbers never reach the AI": {
+        "az": "Fırıldaq SMS yoxlaması, kart nömrələri heç vaxt AI-yə çatmır",
+        "ru": "Проверка мошеннических SMS, номера карт никогда не попадают к ИИ"},
 
     # ---------- Overview ----------
     "Expense saved": {"az": "Xərc yadda saxlanıldı", "ru": "Расход сохранён"},

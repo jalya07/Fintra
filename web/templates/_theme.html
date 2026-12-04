@@ -1,0 +1,115 @@
+<!-- 🌗 Тема: сохранённый выбор, иначе как в системе. Ставим ДО отрисовки, чтобы не мигало -->
+<script>
+  (function () {
+    let theme = null;
+    try { theme = localStorage.getItem('fintra-theme'); } catch (e) {}
+    if (!theme) theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (theme === 'dark') document.documentElement.classList.add('dark');
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+
+<style>
+  /* ☀️ Светлая тема (цвета как "R G B", чтобы работала прозрачность вроде bg-card/80) */
+  :root {
+    --bg: 246 243 236;  --card: 255 255 255;  --field: 243 240 232;  --line: 228 222 210;
+    --ink: 23 32 51;    --muted: 91 100 117;  --heading: 11 31 68;
+    --hero: 11 31 68;   --on-hero: 255 255 255; --on-hero-muted: 201 211 230;
+    --gold: 226 188 74; --on-gold: 11 31 68;  --gold-ink: 138 106 16;
+    --track: 238 234 225;
+    --ok: 27 107 76;    --ok-bg: 227 242 234; --ok-bar: 31 122 90;
+    --warn: 138 83 0;   --warn-bg: 255 241 214; --warn-bar: 201 138 18;
+    --bad: 163 39 28;   --bad-bg: 252 232 230; --bad-bar: 180 35 24;
+    --tip-bg: 255 248 230; --tip-line: 240 223 174; --tip-ink: 122 90 0;
+    --nav: 11 31 68;    --nav-ink: 174 185 207;
+  }
+  /* 🌙 Тёмная тема: мягкий почти чёрный, без яркого синего */
+  html.dark {
+    --bg: 16 21 30;     --card: 26 33 48;     --field: 35 44 61;    --line: 43 52 70;
+    --ink: 233 236 242; --muted: 167 176 192; --heading: 243 244 247;
+    --hero: 28 44 82;   --on-hero: 255 255 255; --on-hero-muted: 201 211 230;
+    --gold: 226 188 74; --on-gold: 11 31 68;  --gold-ink: 232 199 102;
+    --track: 43 52 70;
+    --ok: 127 214 168;  --ok-bg: 23 53 40;    --ok-bar: 63 179 127;
+    --warn: 242 196 107; --warn-bg: 58 45 18; --warn-bar: 226 169 59;
+    --bad: 255 155 145; --bad-bg: 61 26 26;   --bad-bar: 240 100 90;
+    --tip-bg: 42 38 21; --tip-line: 74 64 36; --tip-ink: 232 199 102;
+    --nav: 26 33 48;    --nav-ink: 167 176 192;
+  }
+  html, body { margin: 0; padding: 0; }
+  body { overscroll-behavior: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+</style>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+  tailwind.config = {
+    darkMode: "class",
+    theme: { extend: {
+      colors: {
+        bg: v("bg"), card: v("card"), field: v("field"), line: v("line"),
+        ink: v("ink"), muted: v("muted"), heading: v("heading"),
+        hero: v("hero"), "on-hero": v("on-hero"), "on-hero-muted": v("on-hero-muted"),
+        gold: v("gold"), "on-gold": v("on-gold"), "gold-ink": v("gold-ink"), track: v("track"),
+        ok: v("ok"), "ok-bg": v("ok-bg"), "ok-bar": v("ok-bar"),
+        warn: v("warn"), "warn-bg": v("warn-bg"), "warn-bar": v("warn-bar"),
+        bad: v("bad"), "bad-bg": v("bad-bg"), "bad-bar": v("bad-bar"),
+        "tip-bg": v("tip-bg"), "tip-line": v("tip-line"), "tip-ink": v("tip-ink"),
+        nav: v("nav"), "nav-ink": v("nav-ink"),
+        background: v("bg"), surface: v("bg"), "surface-bright": v("bg"), "surface-dim": v("field"),
+        "surface-container-lowest": v("card"), "surface-container-low": v("card"),
+        "surface-container": v("field"), "surface-container-high": v("field"),
+        "surface-container-highest": v("line"), "surface-variant": v("line"),
+        "on-surface": v("ink"), "on-background": v("ink"), "on-surface-variant": v("muted"),
+        outline: v("muted"), "outline-variant": v("line"),
+        primary: v("heading"), "on-primary": v("on-hero"),
+        "primary-container": v("hero"), "on-primary-container": v("on-hero-muted"),
+        "primary-fixed": v("on-hero-muted"), "primary-fixed-dim": v("on-hero-muted"),
+        secondary: v("gold-ink"), "on-secondary": v("on-gold"),
+        "secondary-container": v("gold"), "on-secondary-container": v("on-gold"),
+        "secondary-fixed": v("gold"), "secondary-fixed-dim": v("gold"),
+        tertiary: v("ok-bar"), "on-tertiary": v("on-hero"),
+        "tertiary-container": v("ok-bg"), "on-tertiary-container": v("ok-bar"),
+        error: v("bad-bar"), "on-error": v("on-hero"),
+        "error-container": v("bad-bg"), "on-error-container": v("bad")
+      },
+      borderRadius: { DEFAULT: "0.25rem", lg: "0.5rem", xl: "0.75rem", full: "9999px" },
+      spacing: { "gutter-lg": "2rem", "space-xl": "2.5rem", "space-md": "1rem", "margin-mobile": "1rem",
+        margin: "2rem", "gutter-sm": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem",
+        "space-lg": "1.5rem", gutter: "1.5rem", "margin-desktop": "2.5rem" },
+      fontFamily: {
+        sans: ["Plus Jakarta Sans", "system-ui", "sans-serif"],
+        serif: ["Playfair Display", "Georgia", "serif"],
+        "headline-xl-mobile": ["Playfair Display"], "headline-xl": ["Playfair Display"],
+        "headline-lg": ["Playfair Display"], "headline-lg-mobile": ["Playfair Display"],
+        "headline-md": ["Playfair Display"], "headline-sm": ["Playfair Display"],
+        "label-lg": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"],
+        "body-sm": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"],
+        "title-md": ["Plus Jakarta Sans"], "title-lg": ["Plus Jakarta Sans"],
+        "numeral-lg": ["Plus Jakarta Sans"], "numeral-md": ["Plus Jakarta Sans"]
+      },
+      fontSize: {
+        "headline-xl-mobile": ["2rem", { lineHeight: "2.5rem", fontWeight: "600" }],
+        "headline-xl": ["3rem", { lineHeight: "3.5rem", fontWeight: "600" }],
+        "headline-lg": ["2.25rem", { lineHeight: "2.75rem", fontWeight: "600" }],
+        "headline-lg-mobile": ["1.75rem", { lineHeight: "2.25rem", fontWeight: "600" }],
+        "headline-md": ["1.5rem", { lineHeight: "2rem", fontWeight: "500" }],
+        "headline-sm": ["1.25rem", { lineHeight: "1.75rem", fontWeight: "500" }],
+        "label-lg": ["0.875rem", { lineHeight: "1.25rem", fontWeight: "600" }],
+        "label-md": ["0.8125rem", { lineHeight: "1.1rem", fontWeight: "600" }],
+        "body-sm": ["0.875rem", { lineHeight: "1.3rem", fontWeight: "400" }],
+        "body-md": ["0.9375rem", { lineHeight: "1.5rem", fontWeight: "400" }],
+        "body-lg": ["1.125rem", { lineHeight: "1.75rem", fontWeight: "400" }],
+        "title-md": ["1rem", { lineHeight: "1.5rem", fontWeight: "600" }],
+        "title-lg": ["1.125rem", { lineHeight: "1.625rem", fontWeight: "600" }],
+        "numeral-lg": ["2rem", { lineHeight: "2.25rem", fontWeight: "700" }],
+        "numeral-md": ["1.25rem", { lineHeight: "1.5rem", fontWeight: "600" }]
+      }
+    } }
+  };
+</script>
