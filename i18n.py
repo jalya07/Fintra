@@ -282,6 +282,9 @@ T = {
         "az": "✅ Xərclər: məbləğ, kateqoriya, qısa təsvir, tarix, kartın adı (məs. \"Birbank\")",
         "ru": "✅ Расходы: сумма, категория, короткое описание, дата, название карты (напр. «Birbank»)"},
     "✅ Your budget plan and spending limits": {"az": "✅ Büdcə planınız və xərc limitləriniz", "ru": "✅ Ваш план бюджета и лимиты"},
+    "✅ Money you received, your card names (never numbers) and transfers between your cards": {
+        "az": "✅ Daxil olan pul, kartlarınızın adları (heç vaxt nömrələri yox) və kartlarınız arasında köçürmələr",
+        "ru": "✅ Пришедшие деньги, названия ваших карт (никогда не номера) и переводы между вашими картами"},
     "✅ Website sessions (only as a SHA-256 hash; they end after 30 days without visits)": {
         "az": "✅ Sayt sessiyaları (yalnız SHA-256 heş kimi; 30 gün daxil olmasanız bitir)",
         "ru": "✅ Сессии сайта (только в виде SHA-256 хеша; заканчиваются через 30 дней без визитов)"},
