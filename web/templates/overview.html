@@ -38,13 +38,28 @@
         </h1>
       </div>
       <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                {% if allowance.mode == "incomes" %}
+        {{ t("Based on money received: {amount} ₼ to live on until {date}.", amount="%.2f"|format(plan.spendable), date=allowance.next_payday) }}
+              {% if allowance.cards %}
+      <div class="flex flex-wrap gap-space-xs">
+        {% for c in allowance.cards %}
+        <span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface-container font-label-lg text-label-lg text-on-surface">
+          <span translate="no" class="notranslate material-symbols-outlined text-base text-secondary">{{ 'payments' if c.kind == 'cash' else 'credit_card' }}</span>
+          {{ c.name }}
+          <span class="font-semibold {{ 'text-error' if c.balance < 0 else '' }}">{{ "%.2f"|format(c.balance) }} ₼</span>
+        </span>
+        {% endfor %}
+      </div>
+      {% endif %}
+        {% else %}
         {{ t("Based on your plan: {amount} ₼ to live on this month.", amount="%.2f"|format(plan.spendable)) }}
+        {% endif %}
         <span class="inline-block mx-1 font-semibold px-2 py-0.5 rounded" style="color:#2A9D8F; background-color:rgba(42,157,143,0.12);">{{ t("{amount} ₼ spent today", amount="%.2f"|format(spent_today)) }}</span>
       </p>
       {% else %}
       <div class="pt-space-xs">
         <p class="font-label-lg text-label-lg text-on-surface-variant font-medium uppercase tracking-widest">{{ t("Daily allowance") }}</p>
-        <h1 class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight mt-1">{{ t("Create your plan to see how much you can spend today") }}</h1>
+        <h1 class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight mt-1">{{ t("Record the money you received or create a plan to see how much you can spend today") }}</h1>
       </div>
       <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
         {{ t("Tell Fintra your income, payday and fixed payments, for example:") }}

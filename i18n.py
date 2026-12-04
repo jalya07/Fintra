@@ -215,7 +215,12 @@ T = {
     "Please fill income, payday and savings with numbers": {
         "az": "Gəlir, maaş günü və qənaəti rəqəmlə doldurun",
         "ru": "Заполните доход, день зарплаты и сбережения числами"},
-
+    "Based on money received: {amount} ₼ to live on until {date}.": {
+        "az": "Daxil olan pula görə: {date} tarixinədək yaşamaq üçün {amount} ₼.",
+        "ru": "По пришедшим деньгам: {amount} ₼ на жизнь до {date}."},
+    "Record the money you received or create a plan to see how much you can spend today": {
+        "az": "Bu gün nə qədər xərcləyə biləcəyini görmək üçün daxil olan pulu qeyd et və ya plan yarat",
+        "ru": "Запиши пришедшие деньги или создай план, чтобы увидеть, сколько можно потратить сегодня"},
     # ---------- Chat ----------
     "The same AI agent as in Telegram": {"az": "Telegram-dakı eyni AI agent", "ru": "Тот же AI-агент, что в Telegram"},
     "Type an expense, ask about your spending or paste a suspicious SMS. Everything you save here is also visible in the Telegram bot.": {
