@@ -133,6 +133,17 @@ T = {
         "ru": "Это будет видно и в Telegram-боте. Никогда не вводите здесь номера карт."},
     "Amount (₼)": {"az": "Məbləğ (₼)", "ru": "Сумма (₼)"},
     "e.g. coffee, Bravo, Bolt": {"az": "məs. qəhvə, Bravo, Bolt", "ru": "напр. кофе, Bravo, Bolt"},
+    "Fintra AI · Daily plan": {"az": "Fintra AI · Gündəlik plan", "ru": "Fintra AI · План на день"},
+    "AI calculated": {"az": "AI hesabladı", "ru": "Рассчитано ИИ"},
+    "You can spend today": {"az": "Bu gün xərcləyə bilərsiniz", "ru": "Сегодня можно потратить"},
+    "{days} days until next money · {date}": {"az": "Növbəti pula {days} gün · {date}",
+                                              "ru": "До следующих денег {days} дн. · {date}"},
+    "Add card": {"az": "Kart əlavə et", "ru": "Добавить карту"},
+    "spent {amount} ₼": {"az": "{amount} ₼ xərclənib", "ru": "потрачено {amount} ₼"},
+    "Card names only, never card numbers": {"az": "Yalnız kart adları, heç vaxt nömrələri yox",
+                                            "ru": "Только названия карт, никогда не номера"},
+    "Name only": {"az": "Yalnız ad", "ru": "Только название"},
+    "Balance": {"az": "Balans", "ru": "Баланс"},
 
     # ---------- Expenses ----------
     "Expense deleted": {"az": "Xərc silindi", "ru": "Расход удалён"},
