@@ -2,300 +2,234 @@
 {% block page_title %}{{ t("Overview") }}{% endblock %}
 {% block breadcrumb %}{{ t("Overview") }}{% endblock %}
 {% block content %}
-<div class="flex flex-col w-full">
-<div class="max-w-[1540px] w-full mx-auto space-y-gutter-lg pb-space-xl">
+<div class="flex flex-col gap-5 lg:gap-6">
 
 {% if added %}
-<div class="rounded-xl px-space-lg py-space-sm text-white font-title-md text-title-md" style="background-color:#2A9D8F;">
-  ✅ {{ t("Expense saved") }}
-</div>
+<div class="rounded-2xl px-4 py-3 bg-ok-bg text-ok font-semibold">✅ {{ t("Expense saved") }}</div>
 {% endif %}
 {% if form_error %}
-<div class="rounded-xl px-space-lg py-space-sm text-white font-title-md text-title-md" style="background-color:#8B1E2D;">
-  ⚠️ {{ t(form_error) }}
-</div>
+<div class="rounded-2xl px-4 py-3 bg-bad-bg text-bad font-semibold">⚠️ {{ t(form_error) }}</div>
 {% endif %}
 
-<!-- 1. HERO: HOW MUCH CAN I SPEND TODAY -->
-<div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-surface-container-low via-surface-container to-surface-container-high p-gutter-lg shadow-xl shadow-primary/5">
-  <div class="absolute -right-20 -top-24 w-96 h-96 rounded-full bg-secondary-fixed/30 blur-3xl pointer-events-none"></div>
-  <div class="absolute -left-16 -bottom-16 w-80 h-80 rounded-full bg-primary-fixed/20 blur-2xl pointer-events-none"></div>
-  <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-secondary"></div>
-  <div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-gutter">
-    <div class="space-y-space-sm max-w-3xl">
-      {% if allowance %}
-      <div class="flex flex-wrap items-center gap-space-sm">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label-md text-label-md bg-surface-container-highest text-on-surface-variant font-medium">
-          <span translate="no" class="notranslate material-symbols-outlined text-sm">calendar_month</span>
-          {{ t("{days} days until payday ({date})", days=allowance.days_until_payday, date=allowance.next_payday) }}
-        </span>
-      </div>
-      <div class="pt-space-xs">
-        <p class="font-label-lg text-label-lg text-on-surface-variant font-medium uppercase tracking-widest">{{ t("Daily allowance") }}</p>
-        <h1 class="font-headline-xl text-headline-xl text-primary font-bold tracking-tight mt-1">
-          {{ t("You can spend today:") }} <span class="text-secondary">{{ "%.2f"|format(allowance.daily_allowance) }}</span>
-          <span class="font-headline-sm text-headline-sm font-normal text-on-surface-variant">₼</span>
-        </h1>
-      </div>
-      <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-                {% if allowance.mode == "incomes" %}
-        {{ t("Based on money received: {amount} ₼ to live on until {date}.", amount="%.2f"|format(plan.spendable), date=allowance.next_payday) }}
-              {% if allowance.cards %}
-      <div class="flex flex-wrap gap-space-xs">
-        {% for c in allowance.cards %}
-        <span class="inline-flex items-center gap-1 px-space-sm py-1 rounded-full bg-surface-container font-label-lg text-label-lg text-on-surface">
-          <span translate="no" class="notranslate material-symbols-outlined text-base text-secondary">{{ 'payments' if c.kind == 'cash' else 'credit_card' }}</span>
-          {{ c.name }}
-          <span class="font-semibold {{ 'text-error' if c.balance < 0 else '' }}">{{ "%.2f"|format(c.balance) }} ₼</span>
-        </span>
-        {% endfor %}
-      </div>
-      {% endif %}
-        {% else %}
-        {{ t("Based on your plan: {amount} ₼ to live on this month.", amount="%.2f"|format(plan.spendable)) }}
-        {% endif %}
-        <span class="inline-block mx-1 font-semibold px-2 py-0.5 rounded" style="color:#2A9D8F; background-color:rgba(42,157,143,0.12);">{{ t("{amount} ₼ spent today", amount="%.2f"|format(spent_today)) }}</span>
-      </p>
-      {% else %}
-      <div class="pt-space-xs">
-        <p class="font-label-lg text-label-lg text-on-surface-variant font-medium uppercase tracking-widest">{{ t("Daily allowance") }}</p>
-        <h1 class="font-headline-lg text-headline-lg text-primary font-bold tracking-tight mt-1">{{ t("Record the money you received or create a plan to see how much you can spend today") }}</h1>
-      </div>
-      <p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
-        {{ t("Tell Fintra your income, payday and fixed payments, for example:") }}
-        <span class="font-semibold text-on-surface">{{ t('"My salary is 1000, it comes on the 5th, rent 350"') }}</span>
-      </p>
-      {% endif %}
-    </div>
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm shrink-0">
-      <button type="button" id="quick-expense-trigger" class="flex items-center justify-center gap-space-xs px-space-lg py-3 rounded-lg bg-primary text-on-primary font-title-md text-title-md hover:bg-primary-container shadow-md hover:shadow-lg transition-all duration-200">
-        <span translate="no" class="notranslate material-symbols-outlined text-secondary-fixed text-lg">add_circle</span>
-        <span>{{ t("Add expense") }}</span>
-      </button>
-      <a href="/chat" class="flex items-center justify-center gap-space-xs px-space-md py-3 rounded-lg bg-surface-container-highest text-primary font-title-md text-title-md hover:bg-surface-container-high transition-colors">
-        <span translate="no" class="notranslate material-symbols-outlined text-secondary text-lg" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
-        <span>{{ t("Ask Fintra") }}</span>
-      </a>
-    </div>
-  </div>
-</div>
-
-<!-- 2. THREE METRIC CARDS -->
-<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-  <!-- Spent this month -->
-  <div class="relative overflow-hidden rounded-xl bg-surface-container-low p-space-lg shadow-sm hover:shadow-md transition-shadow">
-    <div class="flex items-center justify-between text-on-surface-variant">
-      <span class="font-label-lg text-label-lg font-semibold tracking-wide uppercase">{{ t("Spent this month") }}</span>
-      <div class="w-9 h-9 rounded-lg bg-surface-container flex items-center justify-center text-primary">
-        <span translate="no" class="notranslate material-symbols-outlined text-xl">account_balance_wallet</span>
-      </div>
-    </div>
-    <div class="mt-space-md flex items-baseline gap-1.5">
-      <span class="font-numeral-lg text-numeral-lg text-primary tabular-nums tracking-tight">{{ "%.2f"|format(month.total) }}</span>
-      <span class="font-title-lg text-title-lg text-on-surface-variant font-medium">₼</span>
-    </div>
-    <div class="mt-space-sm flex items-center gap-2">
-      <span class="inline-flex items-center text-on-surface font-label-md text-label-md font-semibold bg-surface-container-high px-2 py-0.5 rounded">{{ month_count }}</span>
-      <span class="font-body-sm text-body-sm text-on-surface-variant">{{ t("expenses since {date}", date=month.from) }}</span>
-    </div>
-  </div>
-
-  <!-- Planned savings -->
-  <div class="relative overflow-hidden rounded-xl bg-surface-container-low p-space-lg shadow-sm hover:shadow-md transition-shadow">
-    <div class="flex items-center justify-between text-on-surface-variant">
-      <span class="font-label-lg text-label-lg font-semibold tracking-wide uppercase">{{ t("Planned savings") }}</span>
-      <div class="w-9 h-9 rounded-lg flex items-center justify-center" style="color:#2A9D8F; background-color:rgba(42,157,143,0.15);">
-        <span translate="no" class="notranslate material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">savings</span>
-      </div>
-    </div>
-    {% if plan %}
-    <div class="mt-space-md flex items-baseline gap-1.5">
-      <span class="font-numeral-lg text-numeral-lg text-primary tabular-nums tracking-tight">{{ "%.2f"|format(plan.savings) }}</span>
-      <span class="font-title-lg text-title-lg text-on-surface-variant font-medium">₼</span>
-    </div>
-    <div class="mt-space-sm">
-      <span class="font-body-sm text-body-sm text-on-surface-variant">{{ t("{percent}% of free money, chosen by you", percent="%g"|format(plan.savings_percent)) }}</span>
-    </div>
-    {% else %}
-    <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">{{ t("No plan yet") }}</p>
-    {% endif %}
-  </div>
-
-  <!-- Remaining until payday -->
-  <div class="relative overflow-hidden rounded-xl bg-surface-container-low p-space-lg shadow-sm hover:shadow-md transition-shadow">
-    <div class="flex items-center justify-between text-on-surface-variant">
-      <span class="font-label-lg text-label-lg font-semibold tracking-wide uppercase">{{ t("Remaining until payday") }}</span>
-      <div class="w-9 h-9 rounded-lg bg-secondary/15 flex items-center justify-center text-secondary">
-        <span translate="no" class="notranslate material-symbols-outlined text-xl">event_available</span>
-      </div>
+<!-- 1. Сколько можно потратить сегодня + совет -->
+<div class="flex flex-wrap gap-5">
+  <section class="flex-[2_1_480px] min-w-0 rounded-3xl bg-hero text-on-hero p-5 lg:p-7 flex flex-col gap-4">
+    <div class="flex items-center justify-between gap-3">
+      <span class="text-xs font-bold tracking-[0.1em] uppercase text-gold">{{ t("Fintra AI · Daily plan") }}</span>
+      <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-gold/15 text-gold">
+        <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>{{ t("AI calculated") }}
+      </span>
     </div>
     {% if allowance %}
-    <div class="mt-space-md flex items-baseline gap-1.5">
-      <span class="font-numeral-lg text-numeral-lg text-secondary tabular-nums tracking-tight">{{ "%.2f"|format(allowance.remaining_until_payday) }}</span>
-      <span class="font-title-lg text-title-lg text-secondary font-medium">₼</span>
+    <div>
+      <p class="text-[15px] text-on-hero-muted">{{ t("You can spend today") }}</p>
+      <p class="mt-1 font-serif font-bold leading-none text-[56px] lg:text-[72px]">{{ "%.2f"|format(allowance.daily_allowance) }} <span class="text-[32px] lg:text-[40px] text-gold">₼</span></p>
     </div>
-    <div class="mt-space-sm flex items-center justify-between">
-      <span class="font-body-sm text-body-sm text-on-surface font-medium flex items-center gap-1">
-        <span class="w-2 h-2 rounded-full bg-secondary"></span>
-        {{ t("Spent since payday:") }} <strong class="text-primary font-semibold">{{ "%.2f"|format(allowance.spent_since_payday) }} ₼</strong>
-      </span>
-      <span class="text-on-surface-variant font-label-md text-label-md">{{ t("{days}d left", days=allowance.days_until_payday) }}</span>
-    </div>
+    <p class="text-sm lg:text-[15px] text-on-hero-muted">
+      {{ t("{days} days until next money · {date}", days=allowance.days_until_payday, date=allowance.next_payday) }}
+      · {{ t("{amount} ₼ to live on", amount="%.2f"|format(plan.spendable)) }}
+      · {{ t("{amount} ₼ spent today", amount="%.2f"|format(spent_today)) }}
+    </p>
     {% else %}
-    <p class="mt-space-md font-body-md text-body-md text-on-surface-variant">{{ t("No plan yet") }}</p>
+    <h1 class="font-serif text-[28px] lg:text-[34px] leading-tight font-bold">{{ t("Record the money you received or create a plan to see how much you can spend today") }}</h1>
+    <p class="text-[15px] text-on-hero-muted">{{ t("Tell Fintra your income, payday and fixed payments, for example:") }} <b class="text-on-hero">{{ t('"My salary is 1000, it comes on the 5th, rent 350"') }}</b></p>
+    {% endif %}
+    <div class="flex flex-wrap gap-2.5">
+      <button type="button" id="quick-expense-trigger" class="flex-1 min-w-[150px] h-12 rounded-2xl bg-gold text-on-gold font-bold inline-flex items-center justify-center gap-1.5 hover:brightness-105">
+        <span translate="no" class="notranslate material-symbols-outlined text-xl">add</span>{{ t("Add expense") }}
+      </button>
+      <a href="/plan#income" class="flex-1 min-w-[150px] h-12 rounded-2xl border border-white/25 text-on-hero font-semibold inline-flex items-center justify-center hover:bg-white/5">{{ t("Add income") }}</a>
+    </div>
+  </section>
+
+  {% set warn = limits|selectattr("percent", "ge", 80)|list %}
+  <section class="flex-[1_1_280px] rounded-3xl bg-tip-bg border border-tip-line p-5 flex gap-3 items-start">
+    <span class="shrink-0 grid place-items-center w-10 h-10 rounded-xl bg-hero text-gold">
+      <span translate="no" class="notranslate material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+    </span>
+    <div class="flex flex-col gap-1.5">
+      <p class="text-[13px] font-bold text-tip-ink">{{ t("Fintra tip") }}</p>
+      {% if warn %}
+      <p class="text-[15px] leading-relaxed">{{ t("{name} is at {percent}% of its limit. Spend a bit less there to stay on track.", name=t(warn[0].label), percent=warn[0].percent) }}</p>
+      {% else %}
+      <p class="text-[15px] leading-relaxed">{{ t("All your limits are on track. Ask Fintra anything about your money.") }}</p>
+      {% endif %}
+      <a href="/chat" class="mt-1 text-sm font-bold text-heading hover:underline">{{ t("Ask Fintra") }} →</a>
+    </div>
+  </section>
+</div>
+
+<!-- 2. Мои карты -->
+{% if allowance and allowance.cards %}
+<section class="flex flex-col gap-3">
+  <div class="flex items-baseline justify-between">
+    <h2 class="font-serif text-[22px] lg:text-2xl font-bold text-heading">{{ t("My cards") }}</h2>
+    <a href="/plan" class="text-sm font-semibold text-heading hover:underline">+ {{ t("Add card") }}</a>
+  </div>
+  <div class="no-scrollbar flex lg:grid lg:grid-cols-3 gap-3 overflow-x-auto -mx-4 px-4 lg:mx-0 lg:px-0 pb-1">
+    {% for c in allowance.cards %}
+    <div class="shrink-0 w-[230px] lg:w-auto rounded-[20px] bg-card border border-line p-4 flex flex-col gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="grid place-items-center w-8 h-8 rounded-[10px] {{ 'bg-tip-bg text-tip-ink' if c.kind == 'cash' else 'bg-field text-heading' }}">
+          <span translate="no" class="notranslate material-symbols-outlined text-lg">{{ 'payments' if c.kind == 'cash' else 'credit_card' }}</span>
+        </span>
+        <span class="font-bold truncate">{{ c.name }}</span>
+      </div>
+      <p class="text-[26px] font-bold {{ 'text-bad' if c.balance < 0 else 'text-heading' }}">{{ "%.2f"|format(c.balance) }} ₼</p>
+      <p class="text-[13px] text-muted">{{ t("spent {amount} ₼", amount="%.2f"|format(c.spent)) }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="flex items-center gap-1.5 text-[13px] text-muted">
+    <span translate="no" class="notranslate material-symbols-outlined text-base">lock</span>{{ t("Card names only, never card numbers") }}
+  </p>
+</section>
+{% endif %}
+
+<!-- 3. Три цифры -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 lg:gap-5">
+  <div class="rounded-[20px] bg-card border border-line p-4">
+    <p class="text-[13px] font-semibold text-muted">{{ t("Spent this month") }}</p>
+    <p class="mt-2 text-[26px] font-bold text-heading">{{ "%.2f"|format(month.total) }} ₼</p>
+    <p class="mt-1 text-[13px] text-muted">{{ t("expenses since {date}", date=month.from) }}: {{ month_count }}</p>
+  </div>
+  <div class="rounded-[20px] bg-card border border-line p-4">
+    <p class="text-[13px] font-semibold text-muted">{{ t("Planned savings") }}</p>
+    {% if plan %}
+    <p class="mt-2 text-[26px] font-bold text-heading">{{ "%.2f"|format(plan.savings) }} ₼</p>
+    <p class="mt-1 text-[13px] text-muted">{{ t("{percent}% of free money, chosen by you", percent="%g"|format(plan.savings_percent)) }}</p>
+    {% else %}
+    <p class="mt-2 text-[15px] text-muted">{{ t("No plan yet") }}</p>
+    {% endif %}
+  </div>
+  <div class="rounded-[20px] bg-card border border-line p-4">
+    <p class="text-[13px] font-semibold text-muted">{{ t("Remaining until payday") }}</p>
+    {% if allowance %}
+    <p class="mt-2 text-[26px] font-bold {{ 'text-bad' if allowance.remaining_until_payday < 0 else 'text-heading' }}">{{ "%.2f"|format(allowance.remaining_until_payday) }} ₼</p>
+    <p class="mt-1 text-[13px] text-muted">{{ t("Spent since payday:") }} {{ "%.2f"|format(allowance.spent_since_payday) }} ₼</p>
+    {% else %}
+    <p class="mt-2 text-[15px] text-muted">{{ t("No plan yet") }}</p>
     {% endif %}
   </div>
 </div>
 
-<!-- 3. BREAKDOWN + LATEST EXPENSES -->
-<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
-
-  <!-- Spending breakdown (donut) -->
-  <div class="lg:col-span-5 rounded-xl bg-surface-container-low p-space-lg shadow-sm flex flex-col">
-    <div class="pb-space-sm">
-      <span class="font-label-md text-label-md uppercase tracking-widest text-secondary font-bold">{{ t("This month") }}</span>
-      <h2 class="font-headline-sm text-headline-sm text-primary font-semibold">{{ t("Spending breakdown") }}</h2>
+<!-- 4. Структура расходов + последние расходы -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+  <section class="lg:col-span-5 rounded-[20px] bg-card border border-line p-4 lg:p-5 flex flex-col gap-4">
+    <div class="flex items-baseline justify-between">
+      <h2 class="font-serif text-[22px] font-bold text-heading">{{ t("Spending breakdown") }}</h2>
+      <span class="text-[13px] font-semibold text-muted">{{ t("This month") }}</span>
     </div>
     {% if categories %}
-    <div class="relative py-space-md flex items-center justify-center">
-      <div class="relative w-56 h-56 flex items-center justify-center">
-        <svg class="w-full h-full -rotate-90 transform" viewBox="0 0 100 100">
+    <div class="flex flex-wrap items-center gap-5">
+      <div class="relative w-36 h-36 shrink-0 mx-auto sm:mx-0">
+        <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="38" fill="none" class="stroke-track" stroke-width="12"></circle>
           {% for c in categories %}
-          <circle cx="50" cy="50" fill="transparent" r="38" stroke="{{ c.color }}"
-                  stroke-dasharray="{{ c.dash }} 238.8" stroke-dashoffset="-{{ c.offset }}" stroke-width="11"></circle>
+          <circle cx="50" cy="50" r="38" fill="none" stroke="{{ c.color }}" stroke-width="12"
+                  stroke-dasharray="{{ c.dash }} 238.8" stroke-dashoffset="-{{ c.offset }}"></circle>
           {% endfor %}
         </svg>
-        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-          <span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">{{ t("Total") }}</span>
-          <span class="font-headline-sm text-headline-sm font-bold text-primary mt-0.5">{{ "%.2f"|format(month.total) }} ₼</span>
+        <div class="absolute inset-0 grid place-items-center text-center">
+          <div><p class="text-lg font-bold">{{ "%.2f"|format(month.total) }} ₼</p><p class="text-xs text-muted">{{ t("Total") }}</p></div>
         </div>
       </div>
-    </div>
-    <div class="space-y-space-xs mt-space-sm">
-      {% for c in categories %}
-      <div class="flex items-center justify-between p-2 rounded-lg hover:bg-surface-container transition-colors">
-        <div class="flex items-center gap-space-sm">
-          <span class="w-3 h-3 rounded-full shrink-0" style="background-color: {{ c.color }};"></span>
-          <span class="font-title-md text-title-md text-on-surface">{{ c.emoji }} {{ t(c.label) }}</span>
-          <span class="font-label-md text-label-md text-on-surface-variant bg-surface-container-high px-1.5 py-0.5 rounded">{{ c.percent }}%</span>
+      <div class="flex-1 min-w-[180px] flex flex-col gap-2 text-sm">
+        {% for c in categories %}
+        <div class="flex items-center justify-between gap-2">
+          <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-[3px]" style="background-color: {{ c.color }};"></span>{{ t(c.label) }} <span class="text-muted">{{ c.percent }}%</span></span>
+          <b>{{ "%.2f"|format(c.total) }} ₼</b>
         </div>
-        <span class="font-title-md text-title-md tabular-nums font-semibold text-primary">{{ "%.2f"|format(c.total) }} ₼</span>
+        {% endfor %}
       </div>
-      {% endfor %}
     </div>
     {% else %}
-    <p class="py-space-lg font-body-md text-body-md text-on-surface-variant">{{ t("No expenses this month yet.") }}</p>
+    <p class="text-[15px] text-muted">{{ t("No expenses this month yet.") }}</p>
     {% endif %}
-  </div>
+  </section>
 
-  <!-- Latest expenses -->
-  <div class="lg:col-span-7 rounded-xl bg-surface-container-low p-space-lg shadow-sm flex flex-col">
-    <div class="flex items-center justify-between pb-space-sm">
-      <div>
-        <span class="font-label-md text-label-md uppercase tracking-widest text-secondary font-bold">{{ t("Latest") }}</span>
-        <h2 class="font-headline-sm text-headline-sm text-primary font-semibold">{{ t("5 latest expenses") }}</h2>
-      </div>
-      <a href="/expenses" class="flex items-center gap-1 font-label-lg text-label-lg text-secondary font-semibold hover:underline">
-        {{ t("View all") }} <span translate="no" class="notranslate material-symbols-outlined text-base">arrow_forward</span>
-      </a>
+  <section class="lg:col-span-7 rounded-[20px] bg-card border border-line p-4 lg:p-5">
+    <div class="flex items-baseline justify-between mb-1">
+      <h2 class="font-serif text-[22px] font-bold text-heading">{{ t("5 latest expenses") }}</h2>
+      <a href="/expenses" class="text-sm font-semibold text-heading hover:underline">{{ t("View all") }}</a>
     </div>
-    <div class="space-y-space-xs mt-space-sm">
-      {% for e in recent %}
-      <div class="flex items-center justify-between gap-space-sm p-space-sm rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors">
-        <div class="flex items-center gap-space-sm min-w-0">
-          <div class="w-10 h-10 rounded-lg bg-surface-container-lowest flex items-center justify-center text-xl shrink-0">{{ e.emoji }}</div>
-          <div class="min-w-0">
-            <p class="font-title-md text-title-md text-on-surface truncate">{{ e.description or t(e.label) }}</p>
-            <p class="font-body-sm text-body-sm text-on-surface-variant truncate">
-              {{ t(e.label) }} · {{ e.date }}{% if e.card %} · {{ e.card }}{% endif %} · {{ e.source_icon }}
-            </p>
-          </div>
-        </div>
-        <span class="font-title-md text-title-md tabular-nums font-semibold text-primary shrink-0">-{{ "%.2f"|format(e.amount) }} {{ "₼" if e.currency == "AZN" else e.currency }}</span>
+    {% for e in recent %}
+    <div class="flex items-center gap-3 py-3 border-t border-line/70 first:border-t-0">
+      <span class="shrink-0 grid place-items-center w-10 h-10 rounded-xl bg-field text-xl">{{ e.emoji }}</span>
+      <div class="flex-1 min-w-0">
+        <p class="font-semibold truncate">{{ e.description or t(e.label) }}</p>
+        <p class="text-[13px] text-muted truncate">{{ t(e.label) }} · {{ e.date }}{% if e.card %} · {{ e.card|capitalize }}{% endif %}</p>
       </div>
-      {% else %}
-      <p class="py-space-lg font-body-md text-body-md text-on-surface-variant">
-        {{ t('No expenses yet. Send one to the bot, for example "coffee 3 manat", or press "Add expense".') }}
-        <a href="https://t.me/myfintra_bot" target="_blank" class="text-secondary font-semibold underline">@myfintra_bot</a>
-      </p>
-      {% endfor %}
+      <span class="shrink-0 font-bold">−{{ "%.2f"|format(e.amount) }} {{ "₼" if e.currency == "AZN" else e.currency }}</span>
     </div>
-  </div>
+    {% else %}
+    <p class="py-4 text-[15px] text-muted">
+      {{ t('No expenses yet. Send one to the bot, for example "coffee 3 manat", or press "Add expense".') }}
+      <a href="https://t.me/myfintra_bot" target="_blank" rel="noopener" class="font-semibold text-heading underline">@myfintra_bot</a>
+    </p>
+    {% endfor %}
+  </section>
 </div>
 
-<!-- 4. LIMITS -->
-<div class="rounded-xl bg-surface-container-low p-space-lg shadow-sm">
-  <div class="flex items-center justify-between pb-space-sm">
-    <div>
-      <span class="font-label-md text-label-md uppercase tracking-widest text-secondary font-bold">{{ t("This month") }}</span>
-      <h2 class="font-headline-sm text-headline-sm text-primary font-semibold">{{ t("Your limits") }}</h2>
-    </div>
-    <a href="/plan" class="flex items-center gap-1 font-label-lg text-label-lg text-secondary font-semibold hover:underline">
-      {{ t("Plan & Limits") }} <span translate="no" class="notranslate material-symbols-outlined text-base">arrow_forward</span>
-    </a>
+<!-- 5. Лимиты -->
+<section class="rounded-[20px] bg-card border border-line p-4 lg:p-5 flex flex-col gap-4">
+  <div class="flex items-baseline justify-between">
+    <h2 class="font-serif text-[22px] font-bold text-heading">{{ t("Your limits") }}</h2>
+    <a href="/plan" class="text-sm font-semibold text-heading hover:underline">{{ t("Plan & Limits") }} →</a>
   </div>
   {% if limits %}
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter mt-space-sm">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-5">
     {% for l in limits %}
-    <div class="p-space-md rounded-xl bg-surface-container">
+    {% set tone = 'bad' if l.status == 'Over limit' else ('warn' if l.status == 'Close to limit' else 'ok') %}
+    <div class="flex flex-col gap-2">
       <div class="flex items-center justify-between gap-2">
-        <span class="font-title-md text-title-md text-on-surface">{{ l.emoji }} {{ t(l.label) }}</span>
-        <span class="font-label-md text-label-md font-bold px-2 py-0.5 rounded text-white" style="background-color: {{ l.color }};">{{ t(l.status) }} ({{ l.percent }}%)</span>
+        <span class="font-semibold">{{ l.emoji }} {{ t(l.label) }}</span>
+        <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-{{ tone }}-bg text-{{ tone }}">{{ t(l.status) }}</span>
       </div>
-      <div class="w-full bg-surface-container-highest h-2 rounded-full mt-space-sm overflow-hidden">
-        <div class="h-2 rounded-full" style="width: {{ [l.percent, 100]|min }}%; background-color: {{ l.color }};"></div>
+      <div class="h-2 rounded-full bg-track overflow-hidden">
+        <div class="h-full rounded-full bg-{{ tone }}-bar" style="width: {{ [l.percent, 100]|min }}%;"></div>
       </div>
-      <p class="mt-space-xs font-body-sm text-body-sm text-on-surface-variant">
-        {{ t("Spent: {spent} ₼ of {amount} ₼", spent="%.2f"|format(l.spent), amount="%.2f"|format(l.amount)) }}
-      </p>
+      <p class="text-[13px] text-muted">{{ t("Spent: {spent} ₼ of {amount} ₼", spent="%.2f"|format(l.spent), amount="%.2f"|format(l.amount)) }} · {{ l.percent }}%</p>
     </div>
     {% endfor %}
   </div>
   {% else %}
-  <p class="py-space-md font-body-md text-body-md text-on-surface-variant">
-    {{ t('No limits yet. Ask Fintra, for example: "Set a limit of 60 manat for cafes".') }}
-  </p>
+  <p class="text-[15px] text-muted">{{ t('No limits yet. Ask Fintra, for example: "Set a limit of 60 manat for cafes".') }}</p>
   {% endif %}
-</div>
+</section>
 
 </div>
-</div>
 
-<!-- QUICK EXPENSE MODAL -->
-<div id="quick-expense-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 backdrop-blur-sm hidden p-4">
-  <div class="w-full max-w-md bg-surface-container-low rounded-xl p-gutter shadow-2xl relative">
-    <div class="flex items-center justify-between pb-space-sm">
-      <div class="flex items-center gap-2">
-        <span translate="no" class="notranslate material-symbols-outlined text-secondary text-xl">edit_note</span>
-        <h3 class="font-headline-sm text-headline-sm text-primary font-semibold">{{ t("Add expense") }}</h3>
-      </div>
-      <button type="button" class="close-modal p-1 rounded-lg hover:bg-surface-container text-on-surface-variant hover:text-on-surface">
+<!-- Окно «Добавить расход» -->
+<div id="quick-expense-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm p-3">
+  <div class="w-full max-w-md rounded-3xl bg-card border border-line p-5">
+    <div class="flex items-center justify-between mb-1">
+      <h3 class="font-serif text-[22px] font-bold text-heading">{{ t("Add expense") }}</h3>
+      <button type="button" class="close-modal grid place-items-center w-11 h-11 rounded-xl text-muted hover:bg-field" aria-label="{{ t('Close') }}">
         <span translate="no" class="notranslate material-symbols-outlined">close</span>
       </button>
     </div>
-    <p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">{{ t("It will also be visible in the Telegram bot. Never type card numbers here.") }}</p>
-    <form method="post" action="/expenses/add" class="space-y-space-md">
-      <div>
-        <label class="block font-label-md text-label-md font-semibold text-on-surface uppercase tracking-wider mb-1">{{ t("Amount (₼)") }}</label>
-        <input name="amount" type="number" step="0.01" min="0.01" required placeholder="0.00"
-               class="w-full h-11 px-space-md rounded-lg bg-surface-container text-primary font-title-lg text-title-lg focus:outline-none focus:ring-2 focus:ring-secondary/50">
-      </div>
-      <div>
-        <label class="block font-label-md text-label-md font-semibold text-on-surface uppercase tracking-wider mb-1">{{ t("Description") }}</label>
-        <input name="description" type="text" maxlength="100" placeholder="{{ t('e.g. coffee, Bravo, Bolt') }}"
-               class="w-full h-11 px-space-md rounded-lg bg-surface-container text-primary font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-secondary/50">
-      </div>
-      <div>
-        <label class="block font-label-md text-label-md font-semibold text-on-surface uppercase tracking-wider mb-1">{{ t("Category") }}</label>
-        <select name="category" class="w-full h-11 px-space-md rounded-lg bg-surface-container text-primary font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-secondary/50">
+    <p class="text-sm text-muted mb-4">{{ t("It will also be visible in the Telegram bot. Never type card numbers here.") }}</p>
+    <form method="post" action="/expenses/add" class="flex flex-col gap-3.5">
+      <label class="flex flex-col gap-1">
+        <span class="text-[13px] font-semibold text-muted">{{ t("Amount (₼)") }}</span>
+        <input name="amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="h-12 px-4 rounded-xl bg-field text-ink text-lg font-semibold focus:outline-none focus:ring-2 focus:ring-gold">
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-[13px] font-semibold text-muted">{{ t("Description") }}</span>
+        <input name="description" type="text" maxlength="100" placeholder="{{ t('e.g. coffee, Bravo, Bolt') }}" class="h-12 px-4 rounded-xl bg-field text-ink focus:outline-none focus:ring-2 focus:ring-gold">
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-[13px] font-semibold text-muted">{{ t("Category") }}</span>
+        <select name="category" class="h-12 px-4 rounded-xl bg-field text-ink focus:outline-none focus:ring-2 focus:ring-gold">
           {% for key, info in category_options %}
           <option value="{{ key }}">{{ info[0] }} {{ t(info[1]) }}</option>
           {% endfor %}
         </select>
-      </div>
-      <div class="pt-space-sm flex items-center justify-end gap-space-sm">
-        <button type="button" class="close-modal px-space-md py-2.5 rounded-lg bg-surface-container-high text-on-surface font-title-md text-title-md hover:bg-surface-container-highest transition-colors">{{ t("Cancel") }}</button>
-        <button type="submit" class="px-space-lg py-2.5 rounded-lg bg-primary text-on-primary font-title-md text-title-md hover:bg-primary-container shadow-md transition-all">{{ t("Save") }}</button>
+      </label>
+      <div class="flex justify-end gap-2.5 pt-1">
+        <button type="button" class="close-modal h-12 px-5 rounded-xl bg-field font-semibold">{{ t("Cancel") }}</button>
+        <button type="submit" class="h-12 px-6 rounded-xl bg-gold text-on-gold font-bold">{{ t("Save") }}</button>
       </div>
     </form>
   </div>
@@ -307,8 +241,10 @@
   // Открыть / закрыть окно добавления траты
   (function () {
     const modal = document.getElementById('quick-expense-modal');
-    document.getElementById('quick-expense-trigger').addEventListener('click', () => modal.classList.remove('hidden'));
-    document.querySelectorAll('.close-modal').forEach(btn => btn.addEventListener('click', () => modal.classList.add('hidden')));
+    const open = () => { modal.classList.remove('hidden'); modal.classList.add('flex'); };
+    const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); };
+    document.getElementById('quick-expense-trigger').addEventListener('click', open);
+    document.querySelectorAll('.close-modal').forEach(b => b.addEventListener('click', close));
   })();
 </script>
 {% endblock %}
