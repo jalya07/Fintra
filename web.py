@@ -210,15 +210,18 @@ def build_overview(user_id):
 
     # «Сколько можно сегодня» и план
     allowance = tools.get_daily_allowance(user_id)
-    if allowance.get("status") == "no_budget":
+    if allowance.get("status"):  # ещё нет ни доходов, ни плана
         allowance, plan = None, None
     else:
         budget = database.get_budget(user_id)
-        obligations_total = sum(o["amount"] for o in budget["obligations"])
-        free = budget["income"] - obligations_total
-        savings = round(free * budget["savings_percent"] / 100, 2)
+        base = (allowance["income_in_period"] if allowance["mode"] == "incomes"
+                else budget["income"])
+        obligations_total = sum(o["amount"] for o in budget["obligations"]) if budget else 0
+        savings_percent = budget["savings_percent"] if budget else 0
+        free = base - obligations_total
+        savings = round(max(free, 0) * savings_percent / 100, 2)
         plan = {"spendable": round(free - savings, 2), "savings": savings,
-                "savings_percent": budget["savings_percent"]}
+                "savings_percent": savings_percent}
 
     # Траты за месяц и данные для графика-бублика
     month = tools.get_summary(user_id, "month")
@@ -373,12 +376,22 @@ def build_plan_page(user_id):
             "share_savings": round(savings / income * 100),
             "share_spendable": round(spendable / income * 100),
         }
-    allowance = tools.get_daily_allowance(user_id) if budget else None
+    allowance = tools.get_daily_allowance(user_id)
+    if allowance.get("status"):
+        allowance = None
+    # Карты с балансами (если ещё нет доходов — просто список карт)
+    if allowance:
+        cards = allowance["cards"]
+    else:
+        cards = [{"name": tools.display_card(c["name"]), "kind": c["kind"], "balance": 0, "spent": 0}
+                 for c in database.get_cards(user_id)]
     return {
         "plan": plan,
         "allowance": allowance,
         "limits": build_overview(user_id)["limits"],
         "category_options": [(k, v) for k, v in CATEGORY_INFO.items()],
+        "cards": cards,
+        "period": database.get_period(user_id),
     }
 
 
@@ -509,6 +522,49 @@ async def security_delete_data(request: Request, confirm_text: str = Form("")):
 @app.get("/favicon.ico", include_in_schema=False)
 async def favicon():
     return FileResponse("web/static/logo-icon.png")
+# ---------- Доходы, карты, период ----------
+
+@app.post("/income/add")
+async def add_income(request: Request,
+                     amount: float = Form(...),
+                     card: str = Form(""),
+                     note: str = Form(""),
+                     date_: str = Form("", alias="date")):
+    user_id = current_user(request)
+    if user_id is None:
+        return RedirectResponse("/welcome", status_code=303)
+    try:
+        result = tools.add_income(user_id, amount, card=card.strip() or None,
+                                  note=note.strip()[:40] or None, date=date_ or None)
+    except ValueError as e:
+        return plan_redirect(error=str(e))
+    if result.get("error"):
+        return plan_redirect(error=result["error"])
+    return plan_redirect(message="Income saved")
+
+
+@app.post("/cards/add")
+async def add_card(request: Request, name: str = Form(...), kind: str = Form("card")):
+    user_id = current_user(request)
+    if user_id is None:
+        return RedirectResponse("/welcome", status_code=303)
+    result = tools.add_card(user_id, name.strip()[:40], kind)
+    if result.get("error"):
+        return plan_redirect(error=result.get("message", result["error"]))
+    return plan_redirect(message="Card saved")
+
+
+@app.post("/period/save")
+async def save_period(request: Request,
+                      start_date: str = Form(...),
+                      next_date: str = Form("")):
+    user_id = current_user(request)
+    if user_id is None:
+        return RedirectResponse("/welcome", status_code=303)
+    result = tools.set_period(user_id, start_date, next_date or None)
+    if result.get("error"):
+        return plan_redirect(error=result["error"])
+    return plan_redirect(message="Period saved")
 
 # ---------- API: чат с агентом ----------
 

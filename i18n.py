@@ -175,6 +175,31 @@ T = {
     "Remove this limit?": {"az": "Bu limit silinsin?", "ru": "Удалить этот лимит?"},
     "Remove limit": {"az": "Limiti sil", "ru": "Удалить лимит"},
     "Add a limit": {"az": "Limit əlavə et", "ru": "Добавить лимит"},
+    # ---------- Карты, доходы, период ----------
+    "My cards": {"az": "Kartlarım", "ru": "Мои карты"},
+    "Balance in the current period: money in, minus spent, plus transfers.": {
+        "az": "Cari dövrdə balans: daxil olan pul, çıxılsın xərclər, üstəgəl köçürmələr.",
+        "ru": "Баланс за текущий период: пришедшие деньги минус расходы плюс переводы."},
+    "No cards yet. Add one below or record income.": {
+        "az": "Hələ kart yoxdur. Aşağıda əlavə et və ya gəlir qeyd et.",
+        "ru": "Карт пока нет. Добавь ниже или запиши доход."},
+    "e.g. Birbank scholarship": {"az": "məs. Birbank təqaüd", "ru": "напр. Birbank стипендия"},
+    "Cash": {"az": "Nağd", "ru": "Наличные"},
+    "Add": {"az": "Əlavə et", "ru": "Добавить"},
+    "Add income": {"az": "Gəlir əlavə et", "ru": "Добавить доход"},
+    "From": {"az": "Mənbə", "ru": "Откуда"},
+    "e.g. scholarship, parents": {"az": "məs. təqaüd, valideynlər", "ru": "напр. стипендия, родители"},
+    "Save income": {"az": "Gəliri yadda saxla", "ru": "Сохранить доход"},
+    "Budget period": {"az": "Büdcə dövrü", "ru": "Период бюджета"},
+    "Money doesn't always come on the same day. Choose where to start counting.": {
+        "az": "Pul həmişə eyni gündə gəlmir. Hesablamanın haradan başlayacağını seç.",
+        "ru": "Деньги не всегда приходят в один и тот же день. Выбери, с какой даты считать."},
+    "Count from": {"az": "Bu tarixdən say", "ru": "Считать с"},
+    "Next money (about)": {"az": "Növbəti pul (təxminən)", "ru": "Следующие деньги (примерно)"},
+    "Save period": {"az": "Dövrü yadda saxla", "ru": "Сохранить период"},
+    "Income saved": {"az": "Gəlir yadda saxlanıldı", "ru": "Доход сохранён"},
+    "Card saved": {"az": "Kart yadda saxlanıldı", "ru": "Карта сохранена"},
+    "Period saved": {"az": "Dövr yadda saxlanıldı", "ru": "Период сохранён"},
     "For": {"az": "Nə üçün", "ru": "Для"},
     "Monthly limit (₼)": {"az": "Aylıq limit (₼)", "ru": "Лимит в месяц (₼)"},
     "Card name": {"az": "Kartın adı", "ru": "Название карты"},
@@ -190,7 +215,12 @@ T = {
     "Please fill income, payday and savings with numbers": {
         "az": "Gəlir, maaş günü və qənaəti rəqəmlə doldurun",
         "ru": "Заполните доход, день зарплаты и сбережения числами"},
-
+    "Based on money received: {amount} ₼ to live on until {date}.": {
+        "az": "Daxil olan pula görə: {date} tarixinədək yaşamaq üçün {amount} ₼.",
+        "ru": "По пришедшим деньгам: {amount} ₼ на жизнь до {date}."},
+    "Record the money you received or create a plan to see how much you can spend today": {
+        "az": "Bu gün nə qədər xərcləyə biləcəyini görmək üçün daxil olan pulu qeyd et və ya plan yarat",
+        "ru": "Запиши пришедшие деньги или создай план, чтобы увидеть, сколько можно потратить сегодня"},
     # ---------- Chat ----------
     "The same AI agent as in Telegram": {"az": "Telegram-dakı eyni AI agent", "ru": "Тот же AI-агент, что в Telegram"},
     "Type an expense, ask about your spending or paste a suspicious SMS. Everything you save here is also visible in the Telegram bot.": {
@@ -252,6 +282,9 @@ T = {
         "az": "✅ Xərclər: məbləğ, kateqoriya, qısa təsvir, tarix, kartın adı (məs. \"Birbank\")",
         "ru": "✅ Расходы: сумма, категория, короткое описание, дата, название карты (напр. «Birbank»)"},
     "✅ Your budget plan and spending limits": {"az": "✅ Büdcə planınız və xərc limitləriniz", "ru": "✅ Ваш план бюджета и лимиты"},
+    "✅ Money you received, your card names (never numbers) and transfers between your cards": {
+        "az": "✅ Daxil olan pul, kartlarınızın adları (heç vaxt nömrələri yox) və kartlarınız arasında köçürmələr",
+        "ru": "✅ Пришедшие деньги, названия ваших карт (никогда не номера) и переводы между вашими картами"},
     "✅ Website sessions (only as a SHA-256 hash; they end after 30 days without visits)": {
         "az": "✅ Sayt sessiyaları (yalnız SHA-256 heş kimi; 30 gün daxil olmasanız bitir)",
         "ru": "✅ Сессии сайта (только в виде SHA-256 хеша; заканчиваются через 30 дней без визитов)"},
@@ -318,9 +351,9 @@ T = {
         "ru": "Fintra — студенческий проект, созданный для воркшопа «Agentic AI: From Models to Systems» (IMechE ASOIU Student Chapter, UFAZ). Это не банк и не коммерческий сервис. Мы не показываем рекламу, не продаём ваши данные и не передаём их для маркетинга."},
     "privacy_h2": {"en": "What we store", "az": "Nəyi saxlayırıq", "ru": "Что мы храним"},
     "privacy_p2": {
-        "en": "• Your Telegram ID, to keep your data separate from other users.\n• Expenses: amount, currency, category, short description, date, card name (for example \"Birbank\") and how it was added (text, photo or voice).\n• Your budget plan: income, payday, savings percent and fixed payments.\n• Your spending limits.\n• Chart images that Fintra draws for you.\n• Website login links and sessions, stored only as SHA-256 hashes.",
-        "az": "• Telegram ID-niz, məlumatlarınızı digər istifadəçilərdən ayırmaq üçün.\n• Xərclər: məbləğ, valyuta, kateqoriya, qısa təsvir, tarix, kartın adı (məsələn \"Birbank\") və necə əlavə edildiyi (mətn, şəkil və ya səs).\n• Büdcə planınız: gəlir, maaş günü, qənaət faizi və sabit ödənişlər.\n• Xərc limitləriniz.\n• Fintra-nın sizin üçün çəkdiyi diaqramlar.\n• Sayta giriş linkləri və sessiyalar, yalnız SHA-256 heş kimi.",
-        "ru": "• Ваш Telegram ID, чтобы отделять ваши данные от других пользователей.\n• Расходы: сумма, валюта, категория, короткое описание, дата, название карты (например «Birbank») и способ добавления (текст, фото или голос).\n• План бюджета: доход, день зарплаты, процент сбережений и обязательные платежи.\n• Лимиты расходов.\n• Графики, которые Fintra рисует для вас.\n• Ссылки для входа на сайт и сессии — только в виде SHA-256 хешей."},
+        "en": "• Your Telegram ID, to keep your data separate from other users.\n• Expenses: amount, currency, category, short description, date, card name (for example \"Birbank\") and how it was added (text, photo or voice).\n• Your budget plan: income, payday, savings percent and fixed payments.\n• Your spending limits.\n• Chart images that Fintra draws for you.\n• Website login links and sessions, stored only as SHA-256 hashes.\n• Money you received (amount, card name, short note, date), your card names and transfers between your own cards.",
+        "az": "• Telegram ID-niz, məlumatlarınızı digər istifadəçilərdən ayırmaq üçün.\n• Xərclər: məbləğ, valyuta, kateqoriya, qısa təsvir, tarix, kartın adı (məsələn \"Birbank\") və necə əlavə edildiyi (mətn, şəkil və ya səs).\n• Büdcə planınız: gəlir, maaş günü, qənaət faizi və sabit ödənişlər.\n• Xərc limitləriniz.\n• Fintra-nın sizin üçün çəkdiyi diaqramlar.\n• Sayta giriş linkləri və sessiyalar, yalnız SHA-256 heş kimi.\n• Daxil olan pul (məbləğ, kartın adı, qısa qeyd, tarix), kartlarınızın adları və öz kartlarınız arasında köçürmələr.",
+        "ru": "• Ваш Telegram ID, чтобы отделять ваши данные от других пользователей.\n• Расходы: сумма, валюта, категория, короткое описание, дата, название карты (например «Birbank») и способ добавления (текст, фото или голос).\n• План бюджета: доход, день зарплаты, процент сбережений и обязательные платежи.\n• Лимиты расходов.\n• Графики, которые Fintra рисует для вас.\n• Ссылки для входа на сайт и сессии — только в виде SHA-256 хешей.\n• Пришедшие деньги (сумма, название карты, короткая заметка, дата), названия ваших карт и переводы между своими картами."},
     "privacy_h3": {"en": "What we never collect", "az": "Heç vaxt nəyi toplamırıq", "ru": "Что мы никогда не собираем"},
     "privacy_p3": {
         "en": "Card numbers, CVV, PIN, SMS codes, passwords or bank logins. A message with a card number is blocked before it reaches the AI, and in Telegram it is deleted from the chat. Fintra has no access to your bank account and cannot make payments. We do not save your chat history, receipt photos or voice messages.",

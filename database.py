@@ -83,6 +83,55 @@ def init_db():
                 expires_at   TEXT    NOT NULL
             )
         """)
+        # 💳 Карты и кошельки (только название, без номера)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS cards (
+                id         INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id    INTEGER NOT NULL,
+                name       TEXT    NOT NULL,
+                kind       TEXT    NOT NULL DEFAULT 'card',  -- 'card' или 'cash'
+                created_at TEXT    NOT NULL,
+                UNIQUE (user_id, name)
+            )
+        """)
+        # 💰 Доходы: стипендия, зарплата, деньги от родителей...
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS incomes (
+                id         INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id    INTEGER NOT NULL,
+                amount     REAL    NOT NULL,
+                card       TEXT,
+                note       TEXT,
+                date       TEXT    NOT NULL,
+                created_at TEXT    NOT NULL
+            )
+        """)
+        # 🔁 Переводы между своими картами и снятие наличных
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS transfers (
+                id         INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id    INTEGER NOT NULL,
+                amount     REAL    NOT NULL,
+                from_card  TEXT    NOT NULL,
+                to_card    TEXT    NOT NULL,
+                date       TEXT    NOT NULL,
+                created_at TEXT    NOT NULL
+            )
+        """)
+        # 📅 Период: с какой даты считать и когда ждём следующие деньги
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS periods (
+                user_id    INTEGER PRIMARY KEY,
+                start_date TEXT    NOT NULL,
+                next_date  TEXT,
+                updated_at TEXT    NOT NULL
+            )
+        """)
+        # Единый вид названий карт у старых расходов: 'Birbank' → 'BIRBANK'
+        conn.execute("""
+            UPDATE expenses SET card = UPPER(TRIM(card))
+            WHERE card IS NOT NULL AND card != UPPER(TRIM(card))
+        """)
 
 # ---------- Траты ----------
 
@@ -375,7 +424,8 @@ def delete_user_data(user_id):
     """🔐 Удаляет ВСЕ данные пользователя одной транзакцией. Возвращает, сколько строк удалено."""
     counts = {}
     with get_connection() as conn:
-        for table in ("expenses", "obligations", "limits", "budgets", "web_tokens", "web_sessions"):
+        for table in ("expenses", "obligations", "limits", "budgets", "web_tokens", "web_sessions",
+                      "cards", "incomes", "transfers", "periods"):
             cursor = conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
             counts[table] = cursor.rowcount
     return counts
@@ -388,3 +438,88 @@ if __name__ == "__main__":
     set_limit(1, "category", "cafe", 60)
     print("Лимиты:", get_limits(1))
     print("Потрачено на cafe:", get_spent(1, "2026-11-01", "2026-11-30", category="cafe"))
+
+
+# ---------- Карты ----------
+
+def add_card(user_id, name, kind="card"):
+    """Добавляет карту/кошелёк. Если уже есть — ничего не делает."""
+    with get_connection() as conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO cards (user_id, name, kind, created_at) VALUES (?, ?, ?, ?)",
+            (user_id, name, kind, now_str()),
+        )
+
+def get_cards(user_id):
+    with get_connection() as conn:
+        rows = conn.execute(
+            "SELECT name, kind FROM cards WHERE user_id = ? ORDER BY id", (user_id,)
+        ).fetchall()
+    return [{"name": r[0], "kind": r[1]} for r in rows]
+
+# ---------- Доходы ----------
+
+def add_income(user_id, amount, card=None, note=None, date=None):
+    if date is None:
+        date = now_str()[:10]
+    with get_connection() as conn:
+        cur = conn.execute(
+            "INSERT INTO incomes (user_id, amount, card, note, date, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (user_id, amount, card, note, date, now_str()),
+        )
+        return cur.lastrowid
+
+def get_income_total(user_id, start_date, end_date, card=None):
+    query = "SELECT COALESCE(SUM(amount), 0) FROM incomes WHERE user_id = ? AND date >= ? AND date <= ?"
+    params = [user_id, start_date, end_date]
+    if card:
+        query += " AND card = ?"
+        params.append(card)
+    with get_connection() as conn:
+        return conn.execute(query, params).fetchone()[0]
+
+# ---------- Переводы ----------
+
+def add_transfer(user_id, amount, from_card, to_card, date=None):
+    if date is None:
+        date = now_str()[:10]
+    with get_connection() as conn:
+        cur = conn.execute(
+            "INSERT INTO transfers (user_id, amount, from_card, to_card, date, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (user_id, amount, from_card, to_card, date, now_str()),
+        )
+        return cur.lastrowid
+
+def get_transfer_balance(user_id, card, start_date, end_date):
+    """Сколько пришло на карту переводами минус сколько ушло с неё."""
+    with get_connection() as conn:
+        incoming = conn.execute(
+            "SELECT COALESCE(SUM(amount), 0) FROM transfers WHERE user_id = ? AND to_card = ? AND date >= ? AND date <= ?",
+            (user_id, card, start_date, end_date),
+        ).fetchone()[0]
+        outgoing = conn.execute(
+            "SELECT COALESCE(SUM(amount), 0) FROM transfers WHERE user_id = ? AND from_card = ? AND date >= ? AND date <= ?",
+            (user_id, card, start_date, end_date),
+        ).fetchone()[0]
+    return incoming - outgoing
+
+# ---------- Период ----------
+
+def set_period(user_id, start_date, next_date=None):
+    with get_connection() as conn:
+        conn.execute(
+            """INSERT INTO periods (user_id, start_date, next_date, updated_at)
+               VALUES (?, ?, ?, ?)
+               ON CONFLICT(user_id) DO UPDATE SET
+                   start_date = excluded.start_date,
+                   next_date  = excluded.next_date,
+                   updated_at = excluded.updated_at""",
+            (user_id, start_date, next_date, now_str()),
+        )
+
+def get_period(user_id):
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT start_date, next_date FROM periods WHERE user_id = ?", (user_id,)
+        ).fetchone()
+    return {"start_date": row[0], "next_date": row[1]} if row else None

@@ -55,10 +55,50 @@ def pay_period(payday):
     return start, next_payday
 
 
+def _first_of_next_month(d):
+    y, m = (d.year + 1, 1) if d.month == 12 else (d.year, d.month + 1)
+    return Date(y, m, 1)
+
+
+def current_period(user_id, budget):
+    """Начало периода и дата следующих денег.
+    1) если человек сам указал период — берём его;
+    2) иначе старый план с днём зарплаты;
+    3) иначе календарный месяц."""
+    today = Date.today()
+    period = database.get_period(user_id)
+    if period:
+        start = Date.fromisoformat(period["start_date"])
+        if period["next_date"]:
+            end = Date.fromisoformat(period["next_date"])
+        else:
+            end = _first_of_next_month(today)
+        return start, end
+    if budget:
+        return pay_period(budget["payday"])
+    return Date(today.year, today.month, 1), _first_of_next_month(today)
+
 def normalize_card(card):
     """Единый вид названия карты: ' birbank ' → 'BIRBANK'."""
     return card.strip().upper()
 
+CASH_NAMES = {"CASH", "НАЛИЧНЫЕ", "НАЛИЧКА", "NAĞD", "NAĞD PUL", "NAGD"}
+
+
+def ensure_card(user_id, card):
+    """Приводит название к единому виду, наличные → CASH, и добавляет карту в список."""
+    if security.looks_like_card_number(card):
+        raise ValueError("Never send card numbers. Use a card name like 'Birbank'.")
+    card = normalize_card(card)
+    if card in CASH_NAMES:
+        card = "CASH"
+    database.add_card(user_id, card, kind="cash" if card == "CASH" else "card")
+    return card
+
+
+def display_card(name):
+    """Красивое название для показа: 'BIRBANK MOYA' → 'Birbank moya'."""
+    return "Cash" if name == "CASH" else name.capitalize()
 
 def check_limits(user_id, category, card=None):
     """После траты проверяет лимиты этого месяца. Возвращает предупреждения."""
@@ -136,7 +176,7 @@ def add_expense(user_id, amount, category, description=None, date=None,
         if security.looks_like_card_number(card):
             return {"error": "card_number_rejected",
                     "message": "Never send card numbers. Use a card name like 'Birbank'."}
-        card = normalize_card(card)
+        card = ensure_card(user_id, card)
     if description and security.looks_like_card_number(description):
         description = "[hidden]"
 
@@ -150,6 +190,57 @@ def add_expense(user_id, amount, category, description=None, date=None,
         "limit_warnings": check_limits(user_id, category, card),
     }
 
+# ---------- Карты, доходы, переводы, период ----------
+
+def add_card(user_id, name, kind="card"):
+    """Добавляет карту или кошелёк (только название, без номера)."""
+    if security.looks_like_card_number(name):
+        return {"error": "card_number_rejected",
+                "message": "Never send card numbers. Use a card name like 'Birbank'."}
+    if kind not in ("card", "cash"):
+        kind = "card"
+    name = normalize_card(name)
+    if name in CASH_NAMES:
+        name, kind = "CASH", "cash"
+    database.add_card(user_id, name, kind)
+    return {"saved": True, "card": name, "kind": kind}
+
+
+def add_income(user_id, amount, card=None, note=None, date=None):
+    """Записывает пришедшие деньги: стипендия, зарплата, от родителей..."""
+    if amount <= 0:
+        return {"error": "Amount must be positive"}
+    if card:
+        card = ensure_card(user_id, card)
+    income_id = database.add_income(user_id, amount, card=card, note=note, date=date)
+    return {"saved": True, "income_id": income_id, "amount": amount, "card": card}
+
+
+def add_transfer(user_id, amount, from_card, to_card="CASH"):
+    """Перевод между своими картами или снятие наличных. Это не расход."""
+    if amount <= 0:
+        return {"error": "Amount must be positive"}
+    from_card, to_card = ensure_card(user_id, from_card), ensure_card(user_id, to_card)
+    if from_card == to_card:
+        return {"error": "from_card and to_card must be different"}
+
+    transfer_id = database.add_transfer(user_id, amount, from_card, to_card)
+    return {"saved": True, "transfer_id": transfer_id, "amount": amount,
+            "from_card": from_card, "to_card": to_card}
+
+
+def set_period(user_id, start_date, next_date=None):
+    """С какой даты считать бюджет и когда примерно придут следующие деньги."""
+    try:
+        start = Date.fromisoformat(start_date)
+        nxt = Date.fromisoformat(next_date) if next_date else None
+    except ValueError:
+        return {"error": "Dates must be in YYYY-MM-DD format"}
+    if nxt and nxt <= start:
+        return {"error": "next_date must be after start_date"}
+    database.set_period(user_id, start.isoformat(), nxt.isoformat() if nxt else None)
+    return {"saved": True, "start_date": start.isoformat(),
+            "next_date": nxt.isoformat() if nxt else None}
 
 def get_summary(user_id, period="month", category=None):
     """Итоги трат по категориям за период."""
@@ -251,28 +342,49 @@ def plan_budget(user_id, income, payday, savings_percent, obligations=None):
 
 
 def get_daily_allowance(user_id):
-    """Сколько можно потратить сегодня до следующей зарплаты."""
+    """Сколько можно потратить сегодня: всего и по каждой карте."""
     budget = database.get_budget(user_id)
-    if budget is None:
-        return {"status": "no_budget",
-                "message": "No plan yet. Ask the user for income, payday and obligations."}
-
-    obligations_total = sum(o["amount"] for o in budget["obligations"])
-    free = budget["income"] - obligations_total
-    spendable = free - free * budget["savings_percent"] / 100
-
-    start, next_payday = pay_period(budget["payday"])
+    start, next_money = current_period(user_id, budget)
     today = Date.today()
+
+    income = database.get_income_total(user_id, start.isoformat(), today.isoformat())
+    if income == 0 and budget is None:
+        return {"status": "no_income",
+                "message": "No income recorded yet. Ask the user how much money they "
+                           "received and on which card, or for their monthly plan."}
+
+    # Новый режим — записанные доходы; старый — доход из плана
+    base = income if income > 0 else budget["income"]
+    obligations_total = sum(o["amount"] for o in budget["obligations"]) if budget else 0
+    savings_percent = budget["savings_percent"] if budget else 0
+
+    free = base - obligations_total
+    spendable = free - max(free, 0) * savings_percent / 100
     spent = database.get_spent(user_id, start.isoformat(), today.isoformat())
 
-    days_left = max((next_payday - today).days, 1)
+    days_left = max((next_money - today).days, 1)
     remaining = round(spendable - spent, 2)
     daily = round(max(remaining, 0) / days_left, 2)
 
+    # Остаток по каждой карте за период
+    cards = []
+    for card in database.get_cards(user_id):
+        name = card["name"]
+        c_income = database.get_income_total(user_id, start.isoformat(), today.isoformat(), card=name)
+        c_transfers = database.get_transfer_balance(user_id, name, start.isoformat(), today.isoformat())
+        c_spent = database.get_spent(user_id, start.isoformat(), today.isoformat(), card=name)
+        cards.append({"name": display_card(name), "kind": card["kind"],
+                      "balance": round(c_income + c_transfers - c_spent, 2),
+                      "spent": round(c_spent, 2)})
+
     return {
+        "mode": "incomes" if income > 0 else "plan",
         "daily_allowance": daily, "remaining_until_payday": remaining,
         "spent_since_payday": round(spent, 2), "days_until_payday": days_left,
-        "next_payday": next_payday.isoformat(),
+        "next_payday": next_money.isoformat(), "period_start": start.isoformat(),
+        "income_in_period": round(income, 2),
+        "next_date_passed": next_money <= today,
+        "cards": cards,
     }
 
 
@@ -380,7 +492,10 @@ TOOL_DECLARATIONS = [
     },
     {
         "name": "get_daily_allowance",
-        "description": "How much the user can spend today until the next payday.",
+        "description": (
+            "How much the user can spend today until the next money arrives, "
+            "plus the balance of each card and cash. Show the total first, then per card."
+        ),
         "parameters_json_schema": {"type": "object", "properties": {}},
     },
     {
@@ -436,6 +551,68 @@ TOOL_DECLARATIONS = [
             "required": ["text"],
         },
     },
+    {
+        "name": "add_income",
+        "description": (
+            "Save money the user RECEIVED: scholarship, salary, money from parents, "
+            "side job, gift. Use it when the user says money came in or was sent to them. "
+            "Not for expenses. Ask which card if the user has several cards and did not say."
+        ),
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {
+                "amount": {"type": "number"},
+                "card": {"type": "string", "description": "Card or wallet NAME, e.g. 'Birbank stipendiya' or 'Cash'"},
+                "note": {"type": "string", "description": "Short source, e.g. 'scholarship', 'parents'"},
+                "date": {"type": "string", "description": "YYYY-MM-DD, only if not today"},
+            },
+            "required": ["amount"],
+        },
+    },
+    {
+        "name": "add_card",
+        "description": "Add a card or wallet by NAME only. Never ask for or store a card number.",
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string"},
+                "kind": {"type": "string", "enum": ["card", "cash"]},
+            },
+            "required": ["name"],
+        },
+    },
+    {
+        "name": "add_transfer",
+        "description": (
+            "Move money between the user's own cards, or withdraw cash from a card "
+            "(then to_card is 'Cash'). This is NOT an expense and NOT income."
+        ),
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {
+                "amount": {"type": "number"},
+                "from_card": {"type": "string"},
+                "to_card": {"type": "string", "description": "Default 'Cash'"},
+            },
+            "required": ["amount", "from_card"],
+        },
+    },
+    {
+        "name": "set_period",
+        "description": (
+            "Set from which date to count the budget and, if known, when the next money "
+            "is expected. Use when the user says e.g. 'count from Dec 1' or "
+            "'scholarship comes around the 25th'."
+        ),
+        "parameters_json_schema": {
+            "type": "object",
+            "properties": {
+                "start_date": {"type": "string", "description": "YYYY-MM-DD"},
+                "next_date": {"type": "string", "description": "YYYY-MM-DD, optional"},
+            },
+            "required": ["start_date"],
+        },
+    },
 ]
 
 
@@ -451,6 +628,10 @@ TOOL_FUNCTIONS = {
     "list_limits": list_limits,
     "request_remove_limit": request_remove_limit,
     "check_scam": check_scam,
+    "add_income": add_income,
+    "add_card": add_card,
+    "add_transfer": add_transfer,
+    "set_period": set_period,
 }
 
 
