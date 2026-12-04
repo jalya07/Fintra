@@ -424,7 +424,8 @@ def delete_user_data(user_id):
     """🔐 Удаляет ВСЕ данные пользователя одной транзакцией. Возвращает, сколько строк удалено."""
     counts = {}
     with get_connection() as conn:
-        for table in ("expenses", "obligations", "limits", "budgets", "web_tokens", "web_sessions"):
+        for table in ("expenses", "obligations", "limits", "budgets", "web_tokens", "web_sessions",
+                      "cards", "incomes", "transfers", "periods"):
             cursor = conn.execute(f"DELETE FROM {table} WHERE user_id = ?", (user_id,))
             counts[table] = cursor.rowcount
     return counts
