@@ -331,9 +331,9 @@ T = {
     "Log out everywhere": {"az": "Hər yerdən çıx", "ru": "Выйти везде"},
     "⚠️ Irreversible action": {"az": "⚠️ Geri qaytarılmayan əməliyyat", "ru": "⚠️ Необратимое действие"},
     "Delete all my data": {"az": "Bütün məlumatlarımı sil", "ru": "Удалить все мои данные"},
-    "Permanently deletes your expenses, budget plan, limits, charts and website sessions. This cannot be undone. The same as the /delete_my_data command in Telegram.": {
-        "az": "Xərclərinizi, büdcə planınızı, limitlərinizi, diaqramlarınızı və sayt sessiyalarınızı həmişəlik silir. Bunu geri qaytarmaq olmaz. Telegram-dakı /delete_my_data əmri ilə eynidir.",
-        "ru": "Навсегда удаляет расходы, план, лимиты, графики и сессии сайта. Отменить нельзя. То же самое, что команда /delete_my_data в Telegram."},
+    "Permanently deletes your expenses, income, cards, budget plan, limits, charts and website sessions. This cannot be undone. The same as the /delete_my_data command in Telegram.": {
+        "az": "Xərclərinizi, gəlirlərinizi, kartlarınızı, büdcə planınızı, limitlərinizi, diaqramlarınızı və sayt sessiyalarınızı həmişəlik silir. Bunu geri qaytarmaq olmaz. Telegram-dakı /delete_my_data əmri ilə eynidir.",
+        "ru": "Навсегда удаляет расходы, доходы, карты, план, лимиты, графики и сессии сайта. Отменить нельзя. То же самое, что команда /delete_my_data в Telegram."},
     "Type DELETE to confirm": {"az": "Təsdiq üçün DELETE yazın", "ru": "Для подтверждения введите DELETE"},
     "Delete ALL your data? This cannot be undone.": {
         "az": "BÜTÜN məlumatlarınız silinsin? Bunu geri qaytarmaq olmaz.",
